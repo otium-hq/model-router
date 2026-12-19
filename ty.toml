@@ -1,0 +1,13 @@
+[environment]
+python-version = "3.14"
+root = ["./"]
+
+[rules]
+all = "error"
+import-not-found = "ignore"
+
+[src]
+include = ["src", "tests"]
+
+[terminal]
+output-format = "concise"
