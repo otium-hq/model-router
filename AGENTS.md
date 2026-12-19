@@ -110,7 +110,7 @@ Keep a test only if both hold:
 
 Speed sets the schedule: a suite that runs in 5 min or less runs on every push; anything longer runs nightly.
 
-No `conftest.py`: pytest injects its fixtures by name, invisibly. A fixture lives in the test file that uses it, or is imported explicitly from a plain module. Exception: a session-scoped fixture several test files share (one booted emulator), since an imported one runs once per file.
+No `conftest.py`: pytest injects its fixtures by name, invisibly. Exception: when it makes CI faster (see DORA metrics), like one shared booted emulator instead of one per test file.
 
 When engaging in TDD:
 1. Think about one useful happy path assert.
