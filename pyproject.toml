@@ -43,7 +43,6 @@ checks = ["depcheck", "format", "lint", "typecheck", "security"]
 unit = "pytest -vv src/*"
 integration = "pytest -vv tests/*"
 cover = "pytest -vv --cov"
-commit = "bash -c 'uv run poe checks && uv run poe cover && git add -A && git cz && git push'"
 
 [tool.coverage.run]
 omit = ["*/test_*.py", "tests/*"]
