@@ -45,11 +45,11 @@ participant routes
 
 ci -> evals: on every change, and nightly
 evals -> evals: redaction: planted personal data must never reach a provider
-evals -> evals: candidate models from any maker: task success, latency, price per token
+evals -> evals: candidate families from any maker: task success, latency, price per token
 evals -> attempts: compare with logged attempts
-evals -> routes: fill the two slots (local, hosted) with the best models under the price cap
+evals -> routes: fill the two family slots (each a local + hosted sibling) under the price cap
 evals -> ci: any regression fails the build
 ```
 
-> two models, one local and one hosted, from any maker; a new model takes a slot by beating its evals (system ADR §18) <br>
+> two model families, each a small local model with its big hosted sibling; a new maker's family takes a slot by beating it (system ADR §18) <br>
 > attempts stay in the home · unredacted calls only when the owner opts in (system ADR §6)
