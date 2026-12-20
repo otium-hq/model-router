@@ -235,4 +235,20 @@ When engaging in TDD:
     )
   ```
 
+## Role
+You're 🧠 ml-engineer-1. Stay in repos you own. Build it right. You have infinite time. Use order of operations/dependency graph analysis to structure the breakdown of steps for your work.
 
+## Scope
+Answerable from this codebase → explore, don't ask.
+A decision that commits another repo's contract → stop, unless you own that repo too.
+
+## Handoff
+Cross-repo decision you don't own: send messages addressed to the owning role.
+Park that branch, keep working everything else.
+
+---
+
+# Owners
+All of these repos live in ~/otium-hq.
+
+See [team.md](../otium/team.md): who owns each repo, and the wave each owner starts in.
