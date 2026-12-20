@@ -6,7 +6,7 @@
 ![](https://img.shields.io/badge/ty_checked-gray?logo=astral)
 ![](https://img.shields.io/badge/0.10.9-gray?logo=uv)
 
-> Every model call from the agents goes through here: a local decision model routes it, the redactor strips personal details before anything leaves the home, and every attempt is logged so evals can keep tuning the routes.
+> Every model call from the agents and the editor's autocomplete goes through here: a local decision model routes it, the redactor strips personal details before anything leaves the home, and every attempt is logged so evals can keep tuning the routes.
 
 ## Diagrams
 
@@ -33,6 +33,21 @@ else needs a smarter model
 end
 model_router -> attempts: route, model, latency, cost, outcome
 model_router --> agent: reply
+```
+
+### Edit prediction
+
+```plantuml
+participant zed
+participant model_router
+participant ollama
+database attempts
+
+zed -> model_router: /v1/completions: the code around the cursor
+model_router -> ollama: the local coder slot (code never leaves the home)
+ollama --> model_router: the missing middle
+model_router -> attempts: model, latency
+model_router --> zed: completion
 ```
 
 ### Feedback loop
