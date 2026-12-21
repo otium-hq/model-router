@@ -31,7 +31,7 @@ else needs a smarter model
     model_provider --> model_router: reply
     model_router -> redactor: put the real details back
 end
-model_router -> attempts: route, model, latency, cost, outcome
+model_router -> attempts: route, model, latency (the router's own and the model's), cost, outcome
 model_router --> agent: reply
 ```
 
@@ -63,6 +63,7 @@ evals -> evals: redaction: planted personal data must never reach a provider
 evals -> evals: candidate families from any maker: task success, latency, price per token
 evals -> attempts: compare with logged attempts
 evals -> routes: fill the two family slots (each a local + hosted sibling) under the price cap
+evals -> evals: the router's own latency stays a small share of each call
 evals -> ci: any regression fails the build
 ```
 
