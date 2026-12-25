@@ -25,6 +25,8 @@ mirror:
     GIT_DEPTH: 0
   script:
     - git checkout -B main
-    - git push --mirror git@github.com:otium-hq/model-router.git
+    # Reason: --mirror also sends branches and old pipelines, whose made-up test keys GitHub refuses
+    - git push git@github.com:otium-hq/model-router.git "HEAD:refs/heads/$CI_DEFAULT_BRANCH"
+    - git push git@github.com:otium-hq/model-router.git --tags
   only:
     - main
