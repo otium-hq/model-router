@@ -56,6 +56,9 @@ def test_the_end_of_a_sentence_is_not_part_of_an_address() -> None:
         ("You\u2019re", "private_person", []),
         ("O'Brien-Katz", "private_person", ["O'Brien-Katz"]),
         ('5521" ? Probably "5521', "account_number", []),
+        ("5521' or '5522", "account_number", []),
+        ("KX-88204417` or `KX-88204418", "account_number", ["KX-88204417", "KX-88204418"]),
+        ("\u20195521\u2018 oder \u201a5522", "account_number", []),
         ('KX-88204417" or "KX-88204418', "account_number", ["KX-88204417", "KX-88204418"]),
     ],
 )  # fmt: skip
