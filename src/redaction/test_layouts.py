@@ -82,6 +82,9 @@ def test_wrapped_line_does_not_hide_a_card_or_iban() -> None:
         ("pay with 4012 8888\n8888 1881 please", "4012 8888\n8888 1881"),
         ("IBAN NL61 INGB\n  0417 1643 00", "NL61 INGB\n  0417 1643 00"),
         ("policy HO-3391-\n204-B", "HO-3391-\n204-B"),
+        ("policy terms 2026\n44719082", "44719082"),
+        ("member since 2026\n5519 20384", "5519 20384"),
+        ("member since 2026\n5519", "5519"),
     ]
 
     missed = [text for text, value in texts if not hidden(text, value)]
@@ -97,6 +100,7 @@ def test_wrapped_line_does_not_hide_a_card_or_iban() -> None:
         "the claim (filed in May) is open",
         "account - 2 of 5 done",
         "name,claim,count\nAna,none,1284000",
+        "p2 | policy terms 2026\np3 | hospital report",
     ],
 )
 def test_label_without_a_value_hides_nothing(text: str) -> None:
