@@ -1,4 +1,24 @@
+# max_message_tokens: how much of one tool result or user message is checked and sent. 5,000 take about 6 s, the most we accept is 10
 local:
   log_level: DEBUG
+  host: 127.0.0.1
+  port: 8080
+  provider_url: http://127.0.0.1:8081/v1
+  provider_model: default
+  provider_key_file: provider.key
+  provider_timeout_s: 300
+  people_model: models/privacy-filter
+  people_model_threads: 4
+  max_message_tokens: 5000
+# Reason: 8081 is a stand-in, no online provider until the redactor passes the blind test
 beta:
   log_level: INFO
+  host: 0.0.0.0
+  port: 8080
+  provider_url: http://127.0.0.1:8081/v1
+  provider_model: default
+  provider_key_file: /run/secrets/provider_key
+  provider_timeout_s: 300
+  people_model: models/privacy-filter
+  people_model_threads: 4
+  max_message_tokens: 5000

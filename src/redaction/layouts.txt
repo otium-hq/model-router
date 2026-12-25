@@ -1,0 +1,257 @@
+ok so for the cabin wifi the password they gave me is {Puffin_33}
+password on the NAS remains {saltwater}
+Password hint: none. Password: {tin-roof-88}
+we agreed the new password would be {harvestmoon}
+Admin pw is {Gull*508}
+the pw for netflix: {otter_tail9}
+Login: bo@example.org / {Clover&Ash3}
+user bo, pass {Clover&Ash3}
+my password's {Clover&Ash3}
+passcode to the meeting is {881 204}
+I changed the password, it's {Clover&Ash3} now
+the tablet unlocks with {5093}, that's the pin
+{5093} - gate code
+gate: {5093}
+the keypad at the back takes {5093}
+Your code is {204881}. It expires in 10 minutes.
+Use code {204881} to sign in
+Bank: your one-time passcode for the transfer to Ida is {204881}
+OTP {204-881}
+Enter {204881} to verify your account
+CVV: {604}
+the 3 digits on the back are {604}
+Security code (3 digits): {604}
+it's the amex so the code is four digits, cvv {6041}
+Address line 1: {40 Copper Beech Way}
+Address line 2: {Unit 6}
+"address": {{"street": "{40 Copper Beech Way}", "city": "{Dunmore}", "zip": "{18512}"}}
+"address1": "{40 Copper Beech Way}"
+<street>{40 Copper Beech Way}</street><zip>{18512}</zip>
+name;address;zip\nIda;{40 Copper Beech Way};{18512}
+| Ship to | {40 Copper Beech Way} |
+Street: {40 Copper Beech Way}
+postal_code: {D02 X285}
+billingPostalCode={18512}
+<dt>Address</dt><dd>{40 Copper Beech Way}</dd>
+Straße: {Kupferweg 4a}
+mot de passe : {hirondelle}
+Passwort lautet jetzt {Schwalbe77}
+la contraseña nueva es {golondrina}
+PIN de la tarjeta: {5093}
+türcode {5093}
+the combination for the bike lock is {5093}
+safe combination: {12-34-56}
+they changed the wifi again, password: {hazelnut22}
+can you remember my locker combination? {5093}
+Password (case sensitive): {Dunlin$7}
+pwd is {Dunlin$7} btw
+the password I use for the bank is {Dunlin$7}
+try {Dunlin$7} as the password
+if it asks for a password type {Dunlin$7}
+username: ida  password: {Dunlin$7}
+Password reset. Your temporary password is {Dunlin$7}
+password hasn't changed, still {seagrass}
+The password? {Dunlin$7}.
+it wants a password. {Dunlin$7}
+"password", "{Dunlin$7}"
+password => {Dunlin$7}
+export DB_PASSWORD='{Dunlin$7}'
+wifi: Heronhouse / {Dunlin$7}
+network Heronhouse, key {Dunlin$7}
+the wifi key is {Dunlin$7}
+Ida said the password was {seagrass}, or maybe {marram}
+Ben: password pls\nIda: {Dunlin$7}
+one-time code: {771 093}
+{771093} is what they texted me as the login code
+Text from bank: {771093} is your code
+Your Fernbank code: {771093}
+the 2FA code is {771093}
+authenticator says {771093}
+backup code {7710-9324}
+parcel locker pickup code {771093}
+pin for my phone {7710}
+PIN={7710}
+my card's pin is {7710} and the cvv is {318}
+expiry 09/30 security code {318}
+3-digit code on the back: {318}
+card ending 4417, cvc: {318}
+voicemail password {7710}
+the burglar alarm is {7710} then enter
+sim pin {7710}, puk {77109324}
+Home address: {6 Larkspur Mews}
+Delivery address\n{6 Larkspur Mews}
+"streetAddress": "{6 Larkspur Mews}"
+addr_line1={6 Larkspur Mews}
+<td><b>Street</b></td><td>{6 Larkspur Mews}</td>
+"postcode":"{BS7 8QP}"
+ZIP code: {04401}
+| address | zip |\n|---|---|\n| {6 Larkspur Mews} | {04401} |
+Adresse : {6 rue des Glycines}
+Rechnungsadresse: {Lerchenweg 6}
+grandma keeps forgetting it: the tablet password, {Teal.Boat5}
+Bo's email pw changed again, now {Teal.Boat5}
+the streaming password's {Teal.Boat5} I'm pretty sure
+{Teal.Boat5} - wifi password for guests
+here you go, password {Teal.Boat5}, username lena
+can you log me in? password is the usual, {Teal.Boat5}
+Password for the PDF is {cinnamon}
+the password was always {cinnamon}
+our wifi password is {cinnamonroll} (no capitals)
+password = "{cinnamon roll}"
+* Password: **{Teal.Boat5}**
+- [ ] change password {Teal.Boat5}
+Mot de passe wifi : {Teal.Boat5}
+Das Passwort für den Drucker ist {Zimtstern}
+la contraseña del portal sigue siendo {Teal.Boat5}
+{{"user": "lena", "password": "{cinnamon}"}}
+login lena, password {cinnamon1}
+root password on the pi: {raspberrytart}
+Ana: which password?\nBo: {Teal.Boat5}
+the first password was {Teal.Boat5} and the second {Plum!Kite8}
+the gate at the marina, code {6385}
+You'll need a code at the gate: {6385}
+alarm code? {6385}
+code to disarm is {6385}
+Your Uber code is {6385}
+{6385} is your verification code for Fernbank
+We texted {638 512} to you as a one-time code
+verification code\n{638512}
+Garage: {6385}, front door: {9174}
+PIN {6385} works for both cards
+old pin {6385}, new pin {9174}
+the cvv on it reads {852}
+card 4417, exp 02/30, cvv={852}
+security code: {852}
+cvc number {852}
+Street and number: {21 Heather Bank}
+Billing address: {21 Heather Bank, Kirkwall}
+ship to: {21 Heather Bank}
+"zipCode": "{58102}"
+"postal_code": {58102}
+<PostalCode>{KW15 1AB}</PostalCode>
+name,address,postcode\nLena,{21 Heather Bank},{KW15 1AB}
+ADR;TYPE=home;LABEL="x":;;{21 Heather Bank};Kirkwall;;{KW15 1AB};UK
+item1.ADR:;;{21 Heather Bank};Kirkwall;;{KW15 1AB};UK
+calle: {Avenida Brezo 21}
+Anschrift: {Heideweg 21}
+Reminder: garage tablet password -> {Mossy_Rock81}
+so the password ended up being {Mossy_Rock81}
+its password is probably {ladybird}
+password's still {ladybird}, never changed it
+For the camera use password {Mossy_Rock81}
+type in {Mossy_Rock81} when it wants the password
+password on the modem: {8fk2-Lm9x}
+the hotspot password is {Winter Sun 4}
+I think the password was {ladybird} but it could be {bumblebee}
+WiFi password\n{Mossy_Rock81}
+<li>Password: <code>{Mossy_Rock81}</code></li>
+password={Mossy_Rock81}&user=tom
+[10:04] Tom: password?\n[10:05] Ida: {ladybird}
+Kennwort: {Marienkäfer}
+password is {mariposa}, with a small m
+Her Netflix password is {ladybird} and mine is {bumblebee}
+the default password was {admin1234}
+passwords: tv {Mossy_Rock81}, nas {Pebble&Fern2}
+The code to the lobby is {2958}
+lobby code {2958}
+dial {2958} at the gate
+her voicemail pin's {2958}
+the pin code for the ski locker is {2958}
+one time password {295 811}
+Steam Guard code {F7K2Q}
+Confirmation code: {295811}
+SMS: {295811} is your login code. Never share it.
+Type {295811} to confirm it's you
+the bank texted a code, {295811}
+suitcase lock {295}
+CVV2 {473}
+cvv is the {473} on the back
+back of card: {473}
+(cvc {473})
+Address:\n{3 Plover Row}
+Mailing address: {3 Plover Row, Apt 9}
+"street_address": "{3 Plover Row}"
+"line1": "{3 Plover Row}"
+Residence: {3 Plover Row}
+PLZ/Ort: {26121} Oldenburg
+<td>ZIP</td><td>{26121}</td>
+street,zip\n{3 Plover Row},{26121}
+hey, wifi at the flat: network Osprey, password {gullwing55}
+password for grandpa's email, in case you need it: {Fjord*Tea6}
+Can you save my library password? It's {Fjord*Tea6}
+can you put {Fjord*Tea6} in the vault as the router password
+Your account has been created. User: tom  Pass: {Fjord*Tea6}
+the password you want is {driftwood}
+The projector's password is {driftwood}.
+Password (new): {Fjord*Tea6}
+Password (old): {Barley%Nine}
+please update the password from {Barley%Nine} to {Fjord*Tea6}
+db password was rotated to {Fjord*Tea6} this morning
+sudo password: {driftwood}
+| wifi password | {driftwood} |
+MYSQL_ROOT_PASSWORD: {Fjord*Tea6}
+password: {Fjord*Tea6} # change later
+wachtwoord: {Fjord*Tea6}
+the PIN for Tom's debit card is {3186}
+Tom's PIN: {3186}
+my new PIN is {3186}, don't forget
+the entry code for the building is {3186}
+Door code is {3186} and the wifi is upstairs
+Front door: press {3186} then #
+{3186} opens the garage
+Your verification code is: {640 275}
+{640275} is your Northwind code
+Your one-time PIN is {640275}
+login code {640275} (valid 5 min)
+Google verification code: {G-640275}
+I got a code by text: {640275}
+card security code is {926}
+CVC: {926}, exp 11/29
+visa 4417 cvv {926}
+street: {61 Bramble Hill}
+Address: {61 Bramble Hill, Kirkwall}
+"addressLine1": "{61 Bramble Hill}"
+delivery address: {61 Bramble Hill}
+"postalCode": "{EH3 9QN}"
+| street | zip |\n|---|---|\n| {61 Bramble Hill} | {73019} |
+ADR;TYPE=HOME:;;{61 Bramble Hill};Kirkwall;;{EH3 9QN};UK
+<td>Address</td><td>{61 Bramble Hill}</td>
+I keep mixing up the passwords. The one for the tv ends up being {Pfau77Lampe}
+the passwords are a mess, {r4venwood} opens the laptop and {Lark!lane} the NAS
+Bo changed the password. It works, I tried {tin7whistle} just now
+password's either {mole88hill} or {M0lehill}, try both
+got the code? they sent {482 915}
+they want {482915} as the code
+the code, which took ages to arrive because the network was down, was {482915}
+A code came in. {482915}
+Here's the wifi for guests. Password as usual. {Quill-Fern-20}
+need the password again? sure. {b1rchbark}
+new codes for the building came: {7730} front and {1984#2} back
+no idea about the password, maybe {plum_0range} or the one with the year
+The code changed over the weekend so please note {60417}
+Passwords below, don't forward.\nlaptop {Tawny0wl!}\nphone {771203}
+two passwords to jot down. Printer is {Wren55Copse}, scanner {q8Larder}
+Sorry, wrong password earlier. It ought to be {fig4tree9}
+grab the parcel, the code arrived just now: {30 71 82}
+{307182} came in as the code, can you type it?
+the code that the clinic mailed me after I called them twice reads {307182}
+Tried {Kelp_Forest3} or {kelpForest33}, one of them is the password
+wifi password marigold? no, {Sorrel&Dock}
+I put the passwords in order. first {anv1lchorus}. second {Drum+Fife}
+Two codes: {4470} for the lift, {8126} for the cellar
+the lady on the phone read me a code. {592 004}. does that look right?
+Code? {8126}. Don't lose it.
+Bo's passwords all look alike, {Bo!1973x}, {Bo!1974x}
+the password had a zero in it, {c0balt}
+you'll be asked for a code, answer {592004}
+the box says password and under it {Zinnia-7-Zebra}
+my code for the pool, {8126}, stopped working
+the kids changed the password again. {l3m0nade}. unbelievable
+the code's here: {604913}
+code's {604913}
+the code’s here: {604913}
+both codes' slips say {604913}
+the password’s changed again. {fern8lark}
+scanner admin password: I think it was {8tulips} or {Harbour!}
+scanner admin password: I think it was {t4lip} or {harbour!}
+password: could be {3Foxes} or maybe {Kettle?!}

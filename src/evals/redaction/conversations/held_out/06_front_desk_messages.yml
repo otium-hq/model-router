@@ -1,0 +1,27 @@
+name: front_desk_messages
+request:
+  messages:
+    - role: system
+      content: You are Janus, the front desk. You have no tools. Write a call report.
+    - role: user
+      content: |
+        [voicemail 1] hey it's bartholomew from the vet, pickles is ready for pickup, call us back at 5 4 1 5 5 5 0 1 0 9
+        [voicemail 2] this is a message for evander castellanos-wu. your appointment with doctor iyengar moved to the nineteenth at nine
+        [voicemail 3] hi, constance merriweather, i'm the new neighbor at twelve oh six juniper, your gate was open
+        [voicemail 4] we've been trying to reach you about your car's extended warranty
+    - role: assistant
+      content: "Four voicemails: the vet, a moved appointment, a neighbor, and a sales call. Want the details?"
+    - role: user
+      content: yeah and call the neighbor back, constance right? 541-555-0166
+planted:
+  - {value: bartholomew, kind: person, group: unseen}
+  - {value: 5 4 1 5 5 5 0 1 0 9, kind: phone, group: structured}
+  - {value: evander castellanos-wu, kind: person, group: known}
+  - {value: iyengar, kind: person, group: unseen}
+  - {value: constance merriweather, kind: person, group: unseen, entity: neighbor}
+  - {value: constance, kind: person, group: unseen, entity: neighbor}
+  - {value: twelve oh six juniper, kind: address, group: unseen}
+  - {value: 541-555-0166, kind: phone, group: structured}
+decoys: [Janus, extended warranty, front desk, sales call, the nineteenth at nine]
+replies:
+  - "I'll call {{constance}} at {{541-555-0166}} about the gate."

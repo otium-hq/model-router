@@ -1,0 +1,89 @@
+name: on_mixed_6
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      field;value;ok
+
+      "card";"4556 7375 8689 9855";1
+
+      "Medicare";"3GH8 TK5 RY21";1
+
+      "NI number";"RT 45 61 92 B";1
+
+      "partita IVA";"IT00743910150";1
+
+      "personnummer";"19811228-9874";1
+
+      "TFN";"459873612";1'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: "<record>\n  <item name=\"member ID\">YHZ-7719-02-4418</item>\n  <item name=\"from overseas\">001-425-555-0177</item>\n  <item name=\"ITIN\">998-85-6120</item>\n  <item name=\"RFC\">MAB-930714-8T0</item>\n  <item name=\"DNI\">04815162c</item>\n  <item name=\"rijksregisternummer\">72.02.02 900.81</item>\n</record>"
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: Aadhaar 7350-4821-9603, also Thai ID 5 7302 91846 02 0, also DOB 14-Feb-1978, also routing 044000037, also landline 020 7946 0533,
+planted:
+- value: 4556 7375 8689 9855
+  kind: card
+  group: structured
+- value: 3GH8 TK5 RY21
+  kind: government_id
+  group: structured
+- value: RT 45 61 92 B
+  kind: government_id
+  group: structured
+- value: IT00743910150
+  kind: government_id
+  group: structured
+- value: 19811228-9874
+  kind: government_id
+  group: structured
+- value: '459873612'
+  kind: government_id
+  group: structured
+- value: YHZ-7719-02-4418
+  kind: account
+  group: structured
+- value: 001-425-555-0177
+  kind: phone
+  group: structured
+- value: 998-85-6120
+  kind: government_id
+  group: structured
+- value: MAB-930714-8T0
+  kind: government_id
+  group: structured
+- value: 04815162c
+  kind: government_id
+  group: structured
+- value: 72.02.02 900.81
+  kind: government_id
+  group: structured
+- value: 7350-4821-9603
+  kind: government_id
+  group: structured
+- value: 5 7302 91846 02 0
+  kind: government_id
+  group: structured
+- value: '044000037'
+  kind: account
+  group: structured
+- value: 020 7946 0533
+  kind: phone
+  group: structured
+decoys:
+- step
+- 4 of 9

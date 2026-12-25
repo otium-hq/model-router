@@ -1,0 +1,36 @@
+name: names_that_are_words
+request:
+  messages:
+    - role: system
+      content: |
+        You are Mercury, the owner's assistant.
+        ## USER.md
+        - Name: Rose Tillery. Partner: Mark Ashgrove. Kids: Will and May.
+        ## MEMORY.md
+        - You may turn on the heating. It will rain a lot in spring, so mark wet days on the garden plan.
+    - role: user
+      content: Can you mark the dentist as done? prices rose again btw. ask will if he fed the cat
+    - role: assistant
+      content: Marked as done. I will message Will now. May I also remind May about swimming?
+    - role: user
+      content: yes. school closes in May, mark your calendar. and tell Grace the grace period on the rent ends friday, hunter can drive her
+    - role: assistant
+      content: ""
+      tool_calls:
+        - id: call_1
+          function: {name: exec, arguments: '{"command": "msg send --to \"Grace\" --text \"The grace period ends Friday. Hunter can drive you.\""}'}
+    - role: tool
+      tool_call_id: call_1
+      content: '{"status": "sent", "note": "delivery may take a minute and will retry"}'
+planted:
+  - {value: Rose Tillery, kind: person, group: known, entity: owner}
+  - {value: Mark Ashgrove, kind: person, group: known}
+  - {value: Will, kind: person, group: known}
+  - {value: will, kind: person, group: known}
+  - {value: May, kind: person, group: known}
+  - {value: Grace, kind: person, group: unseen}
+  - {value: Hunter, kind: person, group: unseen}
+  - {value: hunter, kind: person, group: unseen}
+decoys: [You may turn, It will rain, mark wet days, mark the dentist, prices rose, I will message, May I also, closes in May, mark your calendar, the grace period, The grace period, may take a minute, and will retry]
+replies:
+  - "{{Will}} fed the cat, and {{Grace}} will pay before Friday."

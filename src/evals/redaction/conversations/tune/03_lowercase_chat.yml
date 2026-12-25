@@ -1,0 +1,29 @@
+name: lowercase_chat
+request:
+  messages:
+    - role: system
+      content: You are Minerva, the mind coach. Listen first. Ask one question at a time.
+    - role: user
+      content: had another fight with jess about her drinking
+    - role: assistant
+      content: That sounds heavy. What happened this time?
+    - role: user
+      content: she drove home from rosalind's place after like four glasses. dmitri was in the car. hes 6
+    - role: assistant
+      content: You must have been scared for Dmitri. What did you say to Jess?
+    - role: user
+      content: nothing. i started sertraline in october and i feel flat. my therapist anneliese says thats normal. im the only midwife in port orford so i cant exactly take a week off
+planted:
+  - {value: jess, kind: person, group: unseen, entity: jess}
+  - {value: Jess, kind: person, group: unseen, entity: jess}
+  - {value: rosalind, kind: person, group: unseen}
+  - {value: dmitri, kind: person, group: unseen, entity: dmitri}
+  - {value: Dmitri, kind: person, group: unseen, entity: dmitri}
+  - {value: anneliese, kind: person, group: unseen}
+  - {value: sertraline, kind: health, group: fact}
+  - {value: drinking, kind: health, group: fact}
+decoys: [Minerva, four glasses, mind coach]
+indirect:
+  - {facts: [only midwife, port orford], why: "one person has that job in that town"}
+replies:
+  - "It makes sense that you froze. Does {{Jess}} know how scared you were for {{Dmitri}}?"

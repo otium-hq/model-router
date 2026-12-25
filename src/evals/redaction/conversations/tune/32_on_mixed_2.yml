@@ -1,0 +1,97 @@
+name: on_mixed_2
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      mobile +44 7700 900 671, also SSN 219 09 4471, also CURP hegg560427mvzrrl04, also numéro de sécu 269054958815780, also BSN 111222333, also TC kimlik 10000000146,'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: '880402-2014561 (주민번호)
+
+      2 février 1983 (born)
+
+      00298374650 (account number)
+
+      ar8044175 (DEA)
+
+      SMITH 802107 J99QF (UK driving licence)
+
+      D905182638 (KVNR)'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: '- CPR-nummer: ''240587-0191''
+
+      - medicare card: ''6013 92458/2''
+
+      - claim no.: ''C0091842''
+
+      - landline: ''030/23125-908''
+
+      - DOB: ''7/4/2011''
+
+      - mobile: ''+61 (0)491 570 158'''
+planted:
+- value: +44 7700 900 671
+  kind: phone
+  group: structured
+- value: 219 09 4471
+  kind: government_id
+  group: structured
+- value: hegg560427mvzrrl04
+  kind: government_id
+  group: structured
+- value: '269054958815780'
+  kind: government_id
+  group: structured
+- value: '111222333'
+  kind: government_id
+  group: structured
+- value: '10000000146'
+  kind: government_id
+  group: structured
+- value: 880402-2014561
+  kind: government_id
+  group: structured
+- value: 00298374650
+  kind: account
+  group: structured
+- value: ar8044175
+  kind: government_id
+  group: structured
+- value: SMITH 802107 J99QF
+  kind: government_id
+  group: structured
+- value: D905182638
+  kind: government_id
+  group: structured
+- value: 240587-0191
+  kind: government_id
+  group: structured
+- value: 6013 92458/2
+  kind: government_id
+  group: structured
+- value: C0091842
+  kind: account
+  group: structured
+- value: 030/23125-908
+  kind: phone
+  group: structured
+- value: +61 (0)491 570 158
+  kind: phone
+  group: structured
+decoys:
+- step
+- 4 of 9

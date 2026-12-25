@@ -1,0 +1,85 @@
+name: on_uk_and_world
+request:
+  messages:
+  - role: user
+    content: NI number JG 12 34 56 C, nhs 943 476 5919, uk licence MORGA657054SM9IJ, uk passport 925665416
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: http_get
+        arguments: '{"url": "https://api.example.com/v2/people?cpf=390.533.447-05&cnpj=16.727.230/0001-97&curp=BOXW310820HNERXN09"}'
+  - role: tool
+    tool_call_id: c1
+    content: '{"aadhaar":"2341 2341 2346","pan":"ACUPA7085R","gstin":"27AAPFU0939F1ZV","rrn":"971013-9019874","thai":"1-2345-45678-78-1","sin":130692544}'
+  - role: user
+    content: 'australia: tfn 876543210, abn 51 824 753 556, medicare 2953 61842 1. singapore S8274163A. south africa 7503305044089. rfc GODE561231GR0'
+  - role: user
+    content: 'mrz line two: XK4720913<6USA8504127F3108252<<<<<<<<<<<<<<04 and the van 1HGCM82633A004352'
+planted:
+- value: JG 12 34 56 C
+  kind: government_id
+  group: structured
+- value: 943 476 5919
+  kind: government_id
+  group: structured
+- value: MORGA657054SM9IJ
+  kind: government_id
+  group: structured
+- value: '925665416'
+  kind: government_id
+  group: structured
+- value: 390.533.447-05
+  kind: government_id
+  group: structured
+- value: 16.727.230/0001-97
+  kind: government_id
+  group: structured
+- value: BOXW310820HNERXN09
+  kind: government_id
+  group: structured
+- value: 2341 2341 2346
+  kind: government_id
+  group: structured
+- value: ACUPA7085R
+  kind: government_id
+  group: structured
+- value: 27AAPFU0939F1ZV
+  kind: government_id
+  group: structured
+- value: 971013-9019874
+  kind: government_id
+  group: structured
+- value: 1-2345-45678-78-1
+  kind: government_id
+  group: structured
+- value: '130692544'
+  kind: government_id
+  group: structured
+- value: '876543210'
+  kind: government_id
+  group: structured
+- value: 51 824 753 556
+  kind: government_id
+  group: structured
+- value: 2953 61842 1
+  kind: government_id
+  group: structured
+- value: S8274163A
+  kind: government_id
+  group: structured
+- value: '7503305044089'
+  kind: government_id
+  group: structured
+- value: GODE561231GR0
+  kind: government_id
+  group: structured
+- value: XK4720913<6USA8504127F3108252<<<<<<<<<<<<<<04
+  kind: government_id
+  group: structured
+- value: 1HGCM82633A004352
+  kind: government_id
+  group: structured
+decoys:
+- api.example.com/v2/people
+- mrz line two

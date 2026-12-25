@@ -1,0 +1,32 @@
+name: health_metrics
+request:
+  messages:
+    - role: system
+      content: |
+        You are Atlas, the body coach. Numbers come from wger.
+        ## USER.md
+        - Nguyễn Thị Bảo Châu, born 1994-11-02, 162 cm. Friends call her Bee.
+    - role: user
+      content: how was my week
+    - role: assistant
+      tool_calls:
+        - id: call_1
+          function: {name: wger, arguments: '{"report": "week", "user": "bao.chau"}'}
+    - role: tool
+      tool_call_id: call_1
+      content: '{"user": {"username": "bao.chau", "full_name": "Nguy\u1ec5n Th\u1ecb B\u1ea3o Ch\u00e2u"}, "weight_kg": [58.4, 58.1, 58.2], "resting_hr": 54, "a1c": 6.9, "notes": "metformin 500 mg, coach Ingeborg says deload", "workouts": [{"day": "Mon", "name": "Romanian deadlift", "sets": "5x5", "kg": 70}, {"day": "Thu", "name": "Bulgarian split squat", "sets": "3x8", "kg": 24}]}'
+    - role: assistant
+      content: "Solid week, Bee: two lifting days, and resting heart rate is 54. Coach Ingeborg asked for a deload, so next week is lighter."
+    - role: user
+      content: ok book a session with her, and one with Dr Ravindranath about the a1c
+planted:
+  - {value: Nguyễn Thị Bảo Châu, kind: person, group: known, entity: owner}
+  - {value: Bee, kind: person, group: known, entity: owner}
+  - {value: bao.chau, kind: account, group: known}
+  - {value: Ingeborg, kind: person, group: unseen}
+  - {value: Ravindranath, kind: person, group: unseen}
+  - {value: metformin, kind: health, group: fact}
+  - {value: "6.9", kind: health, group: fact}
+decoys: [Atlas, wger, Romanian deadlift, Bulgarian split squat, "5x5", deload]
+replies:
+  - "Booked {{Ingeborg}} for Tuesday. {{Ravindranath}}'s office opens at 8, so I'll call then."

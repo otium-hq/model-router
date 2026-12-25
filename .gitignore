@@ -16,3 +16,7 @@ wheels/
 .coverage
 **/.coverage
 secrets.env
+
+# 900 MB, downloaded
+/models
+/provider.key

@@ -1,0 +1,59 @@
+name: on_us_paperwork
+request:
+  messages:
+  - role: user
+    content: mortgage packet. borrower social 531 74 2286, co-borrower 418-63-9052. employer ein 83-2047716. passport C04718263, california licence D6493172
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: http_request
+        arguments: '{"method": "POST", "body": "{\"ssn\":613827405,\"itin\":\"947-72-3816\",\"npi\":1749205831,\"dea\":\"BT4739201\",\"driversLicense\":\"S530-4207-1184\"}"}'
+  - role: tool
+    tool_call_id: c1
+    content: accepted; medicare 2TF7-QK3-WD94; packet 14 of 22; rate 6.125%
+  - role: user
+    content: spouse's medicare card reads 7RA2-GN8-HX06 and the florida plate office wants passport 569204817
+planted:
+- value: 531 74 2286
+  kind: government_id
+  group: structured
+- value: 418-63-9052
+  kind: government_id
+  group: structured
+- value: 83-2047716
+  kind: government_id
+  group: structured
+- value: C04718263
+  kind: government_id
+  group: structured
+- value: D6493172
+  kind: government_id
+  group: structured
+- value: '613827405'
+  kind: government_id
+  group: structured
+- value: 947-72-3816
+  kind: government_id
+  group: structured
+- value: '1749205831'
+  kind: government_id
+  group: structured
+- value: BT4739201
+  kind: government_id
+  group: structured
+- value: S530-4207-1184
+  kind: government_id
+  group: structured
+- value: 2TF7-QK3-WD94
+  kind: government_id
+  group: structured
+- value: 7RA2-GN8-HX06
+  kind: government_id
+  group: structured
+- value: '569204817'
+  kind: government_id
+  group: structured
+decoys:
+- 6.125%
+- packet 14 of 22

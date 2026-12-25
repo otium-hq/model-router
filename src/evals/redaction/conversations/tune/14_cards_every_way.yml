@@ -1,0 +1,48 @@
+name: cards_every_way
+request:
+  messages:
+  - role: user
+    content: 'cards to cancel: 4012888888881881, 5105 1051 0510 5100, 6011-1111-1111-1117 and the amex 3782-822463-10005'
+  - role: assistant
+    tool_calls:
+    - id: call_1
+      function:
+        name: http_request
+        arguments: '{"method": "POST", "url": "https://cards.example.com/v1/cancel", "body": "{\"pan\":\"2223000048410010\",\"last_name\":\"n/a\"}"}'
+  - role: tool
+    tool_call_id: call_1
+    content: 'HTTP/1.1 202 Accepted
+
+      x-trace: 7f3a9c21-55e0-4b1e-9d7c-0a1b2c3d4e5f
+
+      card=3530 1113 3330 0000;status=pending'
+  - role: user
+    content: and the corporate one 3056 9309 0259 04. not the gift card ending 0043
+planted:
+- value: '4012888888881881'
+  kind: card
+  group: structured
+- value: 5105 1051 0510 5100
+  kind: card
+  group: structured
+- value: 6011-1111-1111-1117
+  kind: card
+  group: structured
+- value: 3782-822463-10005
+  kind: card
+  group: structured
+- value: '2223000048410010'
+  kind: card
+  group: structured
+- value: 3530 1113 3330 0000
+  kind: card
+  group: structured
+- value: 3056 9309 0259 04
+  kind: card
+  group: structured
+decoys:
+- 7f3a9c21-55e0-4b1e-9d7c-0a1b2c3d4e5f
+- HTTP/1.1 202 Accepted
+- gift card ending 0043
+replies:
+- Cancelled {{4012888888881881}}.

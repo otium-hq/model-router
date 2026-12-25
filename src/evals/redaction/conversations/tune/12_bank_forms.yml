@@ -1,0 +1,59 @@
+name: bank_forms
+request:
+  messages:
+  - role: user
+    content: 'fill in the direct deposit form: routing number 123456780, checking 4400 1927 3358. my social is 602-18-4437'
+  - role: assistant
+    tool_calls:
+    - id: call_1
+      function:
+        name: pdf_fill
+        arguments: '{"file": "deposit.pdf", "fields": {"aba": "061000052", "acct": "8820417736", "ssn": "602184437", "phone_day": "(808) 555-0121", "phone_eve": "808 555 0177"}}'
+  - role: tool
+    tool_call_id: call_1
+    content: '{"saved": "deposit-signed.pdf", "pages": 2, "confirmation": "DD-2027-00418"}'
+  - role: assistant
+    content: Done. Anything for the wire?
+  - role: user
+    content: 'yes: IBAN NL61INGB0417164300, SWIFT code INGBNL2A, and the Irish one IE70 BOFI 9000 1712 3456 78. cc payroll+wren@example.co'
+planted:
+- value: '123456780'
+  kind: account
+  group: structured
+- value: 4400 1927 3358
+  kind: account
+  group: structured
+- value: 602-18-4437
+  kind: government_id
+  group: structured
+- value: '061000052'
+  kind: account
+  group: structured
+- value: '8820417736'
+  kind: account
+  group: structured
+- value: '602184437'
+  kind: government_id
+  group: structured
+- value: (808) 555-0121
+  kind: phone
+  group: structured
+- value: 808 555 0177
+  kind: phone
+  group: structured
+- value: NL61INGB0417164300
+  kind: account
+  group: structured
+- value: IE70 BOFI 9000 1712 3456 78
+  kind: account
+  group: structured
+- value: payroll+wren@example.co
+  kind: email
+  group: structured
+decoys:
+- DD-2027-00418
+- deposit-signed.pdf
+- INGBNL2A
+- pages
+replies:
+- Sent to {{payroll+wren@example.co}}.

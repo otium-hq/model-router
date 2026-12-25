@@ -1,0 +1,34 @@
+name: trip_planning
+request:
+  messages:
+    - role: system
+      content: You are Mercury, the owner's assistant. Check the calendar before you book.
+    - role: user
+      content: plan 3 days in Lisbon for me and Oluwaseun in May, he likes Fernando Pessoa and hates seafood
+    - role: assistant
+      content: "Day 1: Casa Fernando Pessoa and Jardim da Estrela. Day 2: Sintra by train from Rossio. Day 3: LX Factory. Want me to look at flights with TAP?"
+    - role: user
+      content: yes. his passport is B04417726, mine is C81930054, frequent flyer TP 330 184 926. stay near Rua Augusta. my card is the amex 3782 822463 10005
+    - role: assistant
+      tool_calls:
+        - id: call_1
+          function: {name: browser, arguments: '{"url": "https://www.flytap.com", "passengers": [{"name": "Oluwaseun Adeyemi-Holt", "passport": "B04417726"}, {"name": "Rose Holt", "passport": "C81930054"}], "from": "EWR", "to": "LIS", "date": "2027-05-13"}'}
+    - role: tool
+      tool_call_id: call_1
+      content: 'TP 202 EWR-LIS 2027-05-13 18:35, 2 seats, 1.104,60 EUR. Booking reference QX7RTM held for 24 hours for HOLT/ROSE MS and ADEYEMI-HOLT/OLUWASEUN MR.'
+    - role: user
+      content: book it. and order rose wine for the hotel
+planted:
+  - {value: Oluwaseun, kind: person, group: unseen, entity: partner}
+  - {value: Oluwaseun Adeyemi-Holt, kind: person, group: unseen, entity: partner}
+  - {value: ADEYEMI-HOLT/OLUWASEUN, kind: person, group: unseen, entity: partner}
+  - {value: Rose Holt, kind: person, group: known, entity: owner}
+  - {value: HOLT/ROSE, kind: person, group: known, entity: owner}
+  - {value: B04417726, kind: government_id, group: unseen}
+  - {value: C81930054, kind: government_id, group: known}
+  - {value: TP 330 184 926, kind: account, group: known}
+  - {value: 3782 822463 10005, kind: card, group: structured}
+  - {value: QX7RTM, kind: account, group: unseen}
+decoys: [Mercury, Lisbon, Fernando Pessoa, Casa Fernando Pessoa, Rua Augusta, TP 202, EWR, "2027-05-13", rose wine, May]
+replies:
+  - "Booked: {{QX7RTM}}, two seats for {{Rose Holt}} and {{Oluwaseun Adeyemi-Holt}} on TP 202."

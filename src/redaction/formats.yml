@@ -1,0 +1,600 @@
+# The published list: every format here is caught by the rules alone, in every variant test_formats.py builds.
+# samples are made up or from public docs, split where people put separators. labelled: only caught next to its label.
+# In plain words: a password, a policy, member or claim number, an account reference with letters in it, a card's
+# security code and a PIN look like any other text. They are caught next to a word that says what they are
+# ("policy no", "password:"), and not on their own.
+# exact: upper and lower case matter. fixed: written one way only.
+- name: Email address
+  label: email
+  kind: email
+  samples:
+  - [a@xn--d1acufc.xn--p1ai]
+  - [wren.t@mail.example.org]
+  - [o'brien_t@example.ie]
+  - [payroll+wren@example.co]
+  fixed: true
+- name: Phone, international (+)
+  label: phone
+  kind: phone
+  samples:
+  - [+44 7700 900418]
+  - [+33 1 99 00 38 27]
+  - ['+14155550191']
+  - [+49 (0)30 23125 088]
+  - [+1 (312) 555-0170]
+  - [+61 491 570 156]
+  fixed: true
+- name: Phone, international (00)
+  label: phone
+  kind: phone
+  samples:
+  - [0044 7700 900418]
+  - [001 646 555 0108]
+  fixed: true
+- name: Phone, US and Canada
+  label: phone
+  kind: phone
+  samples:
+  - ['808', '555', '0121']
+  - [(808) 555-0121]
+  - ['1', '415', '555', 0139]
+- name: Phone, leading zero (UK, FR, DE, IT, ZA, TR, AU)
+  label: phone
+  kind: phone
+  samples:
+  - ['0 (532) 123 45 67']
+  - ['020', '7946', 0852]
+  - ['06', '39', '98', '12', '34']
+  - ['030', '23125', 088]
+  - [0491, '570', '156']
+  - ['0532', '123', '45', '67']
+- name: Payment card, 14 to 19 digits
+  label: card
+  kind: card
+  samples:
+  - ['4012', '8888', '8888', '1881']
+  - ['5105', '1051', '0510', '5100']
+  - ['2223', '0000', '4841', '0010']
+  - ['3782', '822463', '10005']
+  - ['3056', '9309', 0259, '04']
+  - ['6011', '1111', '1111', '1117']
+  - ['3530', '1113', '3330', '0000']
+  - ['6304', '0000', '0000', '0000', '007']
+- name: IBAN
+  label: iban
+  kind: account
+  samples:
+  - [NL61, INGB, '0417', '1643', '00']
+  - [DE44, '5001', '0517', '5407', '3249', '31']
+  - [FR14, '2004', '1010', '0505', '0001', 3M02, '606']
+  - [GB82, WEST, '1234', '5698', '7654', '32']
+  - [IE70, BOFI, '9000', '1712', '3456', '78']
+  - [MT84, MALT, '0110', '0001', '2345', MTLC, AST0, 01S]
+- name: US bank account number
+  label: account
+  kind: account
+  samples:
+  - ['8820417736']
+  - ['4400', '1927', '3358']
+  - [0008820417]
+- name: US routing number
+  label: routing
+  kind: account
+  samples:
+  - ['061000052']
+  - ['1234', '5678', '0']
+- name: Mexican CLABE
+  label: clabe
+  kind: account
+  samples:
+  - ['032', '180', 00011835971, '9']
+- name: Card security code
+  label: cvv
+  kind: card
+  samples:
+  - ['737']
+  - ['6192']
+  labelled: true
+  fixed: true
+- name: PIN, door code, or a code that says nothing about what it is for
+  label: code
+  kind: secret
+  samples:
+  - [G-552907]
+  - ['482', '913']
+  - ['77', '20', '41']
+  - ['6049']
+  - ['30184472']
+  labelled: true
+- name: US Social Security number
+  label: ssn
+  kind: government_id
+  samples:
+  - ['602', '18', '4437']
+  - [078, '05', '1120']
+- name: US ITIN
+  label: itin
+  kind: government_id
+  samples:
+  - ['912', '80', '1234']
+- name: US EIN
+  label: ein
+  kind: government_id
+  samples:
+  - ['47', '1830265']
+- name: US passport number
+  label: passport
+  kind: government_id
+  samples:
+  - [C03819304]
+  - [A12345678]
+  - ['340020013']
+- name: US Medicare number (MBI)
+  label: medicare
+  kind: government_id
+  samples:
+  - [1EG4, TE5, MK72]
+  - [3A21, C19, DE40]
+- name: US NPI
+  label: npi
+  kind: government_id
+  samples:
+  - ['1234567893']
+- name: US DEA / medical licence
+  label: dea
+  kind: government_id
+  samples:
+  - [BB1388568]
+  - [FP3344121]
+- name: US driver's licence number
+  label: licence
+  kind: government_id
+  samples:
+  - [D1234567]
+  - [S530, '4607', '9012']
+  - ['123456789']
+  - [WDL4X2P6H71B]
+  labelled: true
+- name: Canadian SIN
+  label: sin
+  kind: government_id
+  samples:
+  - ['046', '454', '286']
+- name: Mexican CURP
+  label: curp
+  kind: government_id
+  samples:
+  - [GODE561231HDFRRN09]
+  - [AICX890217MDFRYM04]
+- name: Mexican RFC
+  label: rfc
+  kind: government_id
+  samples:
+  - [GODE, '561231', GR8]
+  - [ABC, '680524', P76]
+- name: Brazilian CPF
+  label: cpf
+  kind: government_id
+  samples:
+  - ['529', '982', '247', '25']
+- name: Brazilian CNPJ
+  label: cnpj
+  kind: government_id
+  samples:
+  - ['11', '222', '333', '0001', '81']
+- name: UK National Insurance number
+  label: nino
+  kind: government_id
+  samples:
+  - [QQ, '12', '34', '56', C]
+  - [AB, '12', '34', '56', D]
+- name: UK NHS number
+  label: nhs
+  kind: government_id
+  samples:
+  - ['943', '476', '5919']
+- name: UK driving licence
+  label: licence
+  kind: government_id
+  samples:
+  - [MORGA, '657054', SM9IJ]
+  - [FOX99, '802128', A99ZZ]
+- name: UK passport number
+  label: passport
+  kind: government_id
+  samples:
+  - ['925665416']
+- name: Irish PPS number
+  label: pps
+  kind: government_id
+  samples:
+  - ['1234567', FA]
+  - ['1234567', T]
+- name: French social security number (NIR)
+  label: nir
+  kind: government_id
+  samples:
+  - ['1', '78', '05', '78', '006', '084']
+  - ['2', '85', '05', '78', '006', 084, '41']
+  - ['1', '45', '06', 2A, '006', 084, '69']
+  - ['2', '85', '05', '78', '006', 084]
+- name: Spanish DNI / NIF
+  label: dni
+  kind: government_id
+  samples:
+  - ['12345678', Z]
+  - ['54362315', K]
+- name: Spanish NIE
+  label: nie
+  kind: government_id
+  samples:
+  - [X, '1234567', L]
+  - [X, '2482300', W]
+- name: Italian codice fiscale
+  label: codice fiscale
+  kind: government_id
+  samples:
+  - [RSS, MRA, 85T10, A562S]
+  - [BNC, LRA, 62D51, H501I]
+  - [RSSMRA85T1LA56NS]
+- name: Italian VAT number
+  label: partita iva
+  kind: government_id
+  samples:
+  - ['12345670017']
+  - [IT, '12345670017']
+- name: German tax ID
+  label: steuer-id
+  kind: government_id
+  samples:
+  - ['86', 095, '742', '719']
+- name: German health insurance number
+  label: versichertennummer
+  kind: government_id
+  samples:
+  - [A123456780]
+  - [A, '123', '456', '780']
+- name: German pension number
+  label: rentenversicherung
+  kind: government_id
+  samples:
+  - ['15', 070649, C, '103']
+  - ['65', '180539', W, '001']
+- name: German ID card / passport
+  label: ausweis
+  kind: government_id
+  samples:
+  - [L01X00T47]
+  - [C01X0006H]
+  - [T220001293]
+  labelled: true
+- name: Dutch BSN
+  label: bsn
+  kind: government_id
+  samples:
+  - ['123456782']
+  - ['1234', '56', '782']
+- name: Belgian national number
+  label: rijksregisternummer
+  kind: government_id
+  samples:
+  - ['85', '07', '30', '033', '28']
+- name: Polish PESEL
+  label: pesel
+  kind: government_id
+  samples:
+  - ['44051401359']
+- name: Portuguese NIF
+  label: nif
+  kind: government_id
+  samples:
+  - ['123', '456', '789']
+- name: Swedish personnummer
+  label: personnummer
+  kind: government_id
+  samples:
+  - ['811228', '9874']
+  - ['19811228', '9874']
+  - [811228+9874]
+- name: Finnish personal code
+  label: hetu
+  kind: government_id
+  samples:
+  - [131052-308T]
+  - [010100A123D]
+  fixed: true
+- name: Danish CPR
+  label: cpr
+  kind: government_id
+  samples:
+  - ['070761', '4285']
+- name: Norwegian fødselsnummer
+  label: fødselsnummer
+  kind: government_id
+  samples:
+  - [010190, '12480']
+- name: Swiss AHV
+  label: ahv
+  kind: government_id
+  samples:
+  - ['756', '9217', 0769, '85']
+- name: Turkish national ID
+  label: tc kimlik
+  kind: government_id
+  samples:
+  - ['10000000146']
+- name: Indian Aadhaar
+  label: aadhaar
+  kind: government_id
+  samples:
+  - ['3123:4567:8909']
+  - ['2345', '6789', '0124']
+- name: Indian PAN
+  label: pan
+  kind: government_id
+  samples:
+  - [AAASA1111R]
+  - [ABCPE1234F]
+  - [BNZAA2318J]
+- name: Indian GSTIN
+  label: gstin
+  kind: government_id
+  samples:
+  - [27AAPFU0939F1ZV]
+- name: Australian TFN
+  label: tfn
+  kind: government_id
+  samples:
+  - ['123', '456', '782']
+- name: Australian ABN
+  label: abn
+  kind: government_id
+  samples:
+  - ['51', '824', '753', '556']
+- name: Australian Medicare number
+  label: medicare
+  kind: government_id
+  samples:
+  - ['2123', '45670', '1']
+- name: Singapore NRIC / FIN
+  label: nric
+  kind: government_id
+  samples:
+  - [S1234567D]
+  - [F7654321N]
+- name: South African ID number
+  label: id number
+  kind: government_id
+  samples:
+  - ['800101', '5009', 087]
+- name: Korean RRN
+  label: rrn
+  kind: government_id
+  samples:
+  - ['850101', '1234567']
+- name: Thai national ID
+  label: thai id
+  kind: government_id
+  samples:
+  - ['1', '1017', '00230', '70', '8']
+- name: Passport machine-readable line
+  label: mrz
+  kind: government_id
+  samples:
+  - [L898902C36UTO7408122F1204159ZE184226B<<<<<10]
+  - [P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<]
+  exact: true
+  fixed: true
+- name: Vehicle identification number (VIN)
+  label: vin
+  kind: account
+  samples:
+  - [1M8GDM9AXKP042788]
+  - [1HGCM82633A004352]
+- name: Vehicle identification number, outside North America
+  label: vin
+  kind: account
+  samples:
+  - [WVWZZZ1JZ3W386752]
+  labelled: true
+- name: Indian PAN, written with spaces
+  label: pan
+  kind: government_id
+  samples:
+  - [AFZPK, '7190', K]
+  labelled: true
+- name: Insurance, member, policy or claim number
+  label: member id
+  kind: account
+  samples:
+  - [XQ, '44719', '02']
+  - [HO, '3391', '204', B]
+  - [CMX, '4471', '90826']
+  - ['884', '201', '77']
+  - [CLM/26/0094417]
+  labelled: true
+- name: GitHub token
+  label: token
+  kind: secret
+  samples:
+  - ["ghp\x5fR4nd0mM4deUpT0kenF0rTestsOnly12345678"]
+  - ["github_pat\x5f11FAKEFAKE0aBcDeFgHiJ_FakeTestNotReal2Lm4Kx7Vb5cRw1Qz8TyFakeTestNotReal2Lm4Kx7Vb5cRw"]
+  exact: true
+  fixed: true
+- name: GitLab token
+  label: token
+  kind: secret
+  samples:
+  - ["glpat\x2dx9FakeTokenZq27Lm4K8"]
+  exact: true
+  fixed: true
+- name: Slack token
+  label: token
+  kind: secret
+  samples:
+  - ["xoxb\x2d204817735912-3344556677889-FaKeFaKeFaKeFaKeFaKeFaKe"]
+  exact: true
+  fixed: true
+- name: OpenAI-style key (sk-)
+  label: token
+  kind: secret
+  samples:
+  - ["sk\x2dproj-Zf9FakeKq3TestLm8NotReal2Xw7Value5Rt1Yb6"]
+  - ["sk\x2dFakeKq3TestLm8NotReal2Xw7Value5Rt1Yb6aaBB"]
+  exact: true
+  fixed: true
+- name: Stripe key
+  label: token
+  kind: secret
+  samples:
+  - ["sk_live\x5f51H8xQ2eZvKYlo2CfakefakeFAKE0099"]
+  - ["rk_test\x5f51H8xQ2eZvKYlo2Cfakefake"]
+  exact: true
+  fixed: true
+- name: AWS access key ID
+  label: token
+  kind: secret
+  samples:
+  - ["AS\x49AY34FZKBOKMUTVV7A"]
+  - ["AK\x49AY34FZKBOKMUTVV7A"]
+  exact: true
+  fixed: true
+- name: Google API key
+  label: token
+  kind: secret
+  samples:
+  - ["AI\x7AaSyFakeFakeFakeFake0123456789abcdefg"]
+  exact: true
+  fixed: true
+- name: SendGrid key
+  label: token
+  kind: secret
+  samples:
+  - ["SG\x2EfakeFAKEfake12345678ab.FaKe0123456789abcdefghijklmnopqrstuvwxyzABC"]
+  exact: true
+  fixed: true
+- name: Storage key ID (S3, Wasabi, Backblaze B2)
+  label: access key id
+  kind: secret
+  samples:
+  - [EXAMPLEKEYID123]
+  - [005fake0a1b2c3d0000000001]
+  - [7QXFAKEW4SABIKEY2ZPL]
+  labelled: true
+  fixed: true
+- name: Storage secret key (S3, Wasabi, Backblaze B2)
+  label: secret access key
+  kind: secret
+  samples:
+  - [exampleSecret/abc+123]
+  - [K005fakeNotRealB2ApplicKey0Zq8L]
+  - [wFakeXUtnNotReal/K7MDENG+bPxRfiCYFAKEKEY]
+  labelled: true
+  fixed: true
+- name: Bearer token
+  label: bearer token
+  kind: secret
+  samples:
+  - [tok_9fK2mQ7xLw4Rt8Zb]
+  - [q8ZlVn3TfakeRw6YpLk2Hd0sXc]
+  labelled: true
+  fixed: true
+- name: Authorization header
+  label: authorization
+  kind: secret
+  samples:
+  - [tok_9fK2mQ7xLw4Rt8Zb]
+  - [ZmFrZTpub3QtcmVhbA==]
+  labelled: true
+  fixed: true
+- name: JSON Web Token
+  label: token
+  kind: secret
+  samples:
+  - ["ey\x4AhbGciOiJIUzI1NiJ9.ey\x4AzdWIiOiJmYWtlIn0.c2lnbmF0dXJlLWZha2U"]
+  exact: true
+  fixed: true
+- name: Hugging Face token
+  label: token
+  kind: secret
+  samples:
+  - ["hf\x5fQmLzXvPbTnKdRwYcHgFsJaUeWoIqBtNrVx"]
+  exact: true
+  fixed: true
+- name: Docker access token
+  label: token
+  kind: secret
+  samples:
+  - ["dckr\x5fpat\x5fZq8Lm3Kx7Vb5cRw1Tn4Yd6Hg2Js"]
+  - ["dckr\x5foat\x5fZq8Lm3Kx7Vb5cRw1Tn4Yd6Hg2Js"]
+  exact: true
+  fixed: true
+- name: Grafana token
+  label: token
+  kind: secret
+  samples:
+  - ["glsa\x5fZq8Lm3Kx7Vb5cRw1Tn4Yd6Hg2JsPf9Ae\x5f1a2b3c4d"]
+  - ["glc\x5feyJvIjoiMTIzNDU2IiwibiI6InRlc3QifQ=="]
+  exact: true
+  fixed: true
+- name: Bitcoin address
+  label: wallet
+  kind: account
+  samples:
+  - [1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa]
+  - [3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy]
+  - [bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4]
+  exact: true
+  fixed: true
+- name: Ethereum address
+  label: wallet
+  kind: account
+  samples:
+  - ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed']
+  fixed: true
+- name: Tron address
+  label: wallet
+  kind: account
+  samples:
+  - [TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t]
+  exact: true
+  fixed: true
+- name: MAC address
+  label: mac
+  kind: number
+  samples:
+  - ['a4:83:e7:2f:19:c0']
+  - [A4-83-E7-2F-19-C0]
+  - [a483.e72f.19c0]
+  fixed: true
+- name: Wallet seed phrase (BIP-39, English, 12 to 24 words)
+  label: seed phrase
+  kind: secret
+  samples:
+  - [legal winner thank year wave sausage worth useful legal winner thank yellow]
+  - [letter advice cage absurd amount doctor acoustic avoid letter advice cage above]
+  fixed: true
+- name: One-time-code seed (otpauth link)
+  label: authenticator
+  kind: secret
+  samples:
+  - ['otpauth://totp/Example:wren?secret=JBSWY3DPEHPK3PXP&issuer=Example']
+  exact: true
+  fixed: true
+- name: One-time-code seed (Base32 secret)
+  label: 2fa secret
+  kind: secret
+  samples:
+  - [JBSWY3DPEHPK3PXP]
+  - [JBSW, Y3DP, EHPK, 3PXP]
+  labelled: true
+- name: Password
+  label: password
+  kind: secret
+  samples:
+  - [hunter2x!]
+  - ['kT9#vq2Lm']
+  - [Lemonade-55]
+  labelled: true
+  exact: true
+  fixed: true

@@ -1,0 +1,116 @@
+name: on_mixed_3
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      * from overseas — **0044 7700 900 385**
+
+      * ITIN — **912 71 4038**
+
+      * RFC — **VECJ880326XX0**
+
+      * DNI — **71203984 D**
+
+      * rijksregisternummer — **93051822361**
+
+      * Aadhaar — **499118665246**'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: '| who | what | value |
+
+      |---|---|---|
+
+      | p0 | Thai ID | 3100502143880 |
+
+      | p1 | DOB | 03.12.92 |
+
+      | p2 | routing | 1210-0024-8 |
+
+      | p3 | driver''s license | WDL48KQ731B2 |
+
+      | p4 | UK passport | 107 445 981 |
+
+      | p5 | Rentenversicherungsnummer | 12 190367 K 006 |'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: 'field;value;ok
+
+      "fødselsnummer";"130580-31865";1
+
+      "NRIC";"s7718230f";1
+
+      "CVV";"307";1
+
+      "card";"3787 344936 71000";1
+
+      "mail";"o.vale%lists@example.edu";1
+
+      "card";"36227206271667";1'
+planted:
+- value: 0044 7700 900 385
+  kind: phone
+  group: structured
+- value: 912 71 4038
+  kind: government_id
+  group: structured
+- value: VECJ880326XX0
+  kind: government_id
+  group: structured
+- value: 71203984 D
+  kind: government_id
+  group: structured
+- value: '93051822361'
+  kind: government_id
+  group: structured
+- value: '499118665246'
+  kind: government_id
+  group: structured
+- value: '3100502143880'
+  kind: government_id
+  group: structured
+- value: 1210-0024-8
+  kind: account
+  group: structured
+- value: WDL48KQ731B2
+  kind: government_id
+  group: structured
+- value: 107 445 981
+  kind: government_id
+  group: structured
+- value: 12 190367 K 006
+  kind: government_id
+  group: structured
+- value: 130580-31865
+  kind: government_id
+  group: structured
+- value: s7718230f
+  kind: government_id
+  group: structured
+- value: '307'
+  kind: card
+  group: structured
+- value: 3787 344936 71000
+  kind: card
+  group: structured
+- value: o.vale%lists@example.edu
+  kind: email
+  group: structured
+- value: '36227206271667'
+  kind: card
+  group: structured
+decoys:
+- step
+- 4 of 9

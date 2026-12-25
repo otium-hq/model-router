@@ -1,0 +1,55 @@
+name: on_cards
+request:
+  messages:
+  - role: user
+    content: 'visa 4539 5780 4392 7166 cvv 837, exp 09/29. mastercard 5379410024681358
+
+      CVC: 204'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: checkout
+        arguments: '{"card": "371449635398431", "cid": "6192", "note": "amex"}'
+  - role: tool
+    tool_call_id: c1
+    content: pan=6011000990139424&cvv2=551&total=88.40
+  - role: user
+    content: the old maestro 6759649826438453 and the one written as 4111.1100.0022.2237. unionpay 6210940987654321090
+planted:
+- value: 4539 5780 4392 7166
+  kind: card
+  group: structured
+- value: '837'
+  kind: card
+  group: structured
+- value: '5379410024681358'
+  kind: card
+  group: structured
+- value: '204'
+  kind: card
+  group: structured
+- value: '371449635398431'
+  kind: card
+  group: structured
+- value: '6192'
+  kind: card
+  group: structured
+- value: '6011000990139424'
+  kind: card
+  group: structured
+- value: '551'
+  kind: card
+  group: structured
+- value: '6759649826438453'
+  kind: card
+  group: structured
+- value: 4111.1100.0022.2237
+  kind: card
+  group: structured
+- value: '6210940987654321090'
+  kind: card
+  group: structured
+decoys:
+- 09/29
+- '88.40'

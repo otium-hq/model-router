@@ -1,0 +1,106 @@
+name: on_mixed_8
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      | who | what | value |
+
+      |---|---|---|
+
+      | p0 | account number | 1044 8826 351 |
+
+      | p1 | DEA | FM2156380 |
+
+      | p2 | UK driving licence | JONES710238HA8KP |
+
+      | p3 | KVNR | M716293049 |
+
+      | p4 | CPR-nummer | 0707614085 |
+
+      | p5 | medicare card | 3456781201 |'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: 'field;value;ok
+
+      "claim no.";"2026-WX-558120";1
+
+      "landline";"06 39 98 17 44";1
+
+      "US passport";"488201937";1
+
+      "CNPJ";"45723174000110";1
+
+      "codice fiscale";"MRTNDR 91H22 L219O";1
+
+      "NIF";"204745284";1'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: "<record>\n  <item name=\"GSTIN\">07aaecr2971c1zj</item>\n  <item name=\"VIN\">5YJSA1E26HF000337</item>\n  <item name=\"mobile\">+49 30 23125–664</item>\n  <item name=\"driver's license\">H12600452187344</item>\n  <item name=\"IBAN\">PT50000201231234567890154</item>\n</record>"
+planted:
+- value: 1044 8826 351
+  kind: account
+  group: structured
+- value: FM2156380
+  kind: government_id
+  group: structured
+- value: JONES710238HA8KP
+  kind: government_id
+  group: structured
+- value: M716293049
+  kind: government_id
+  group: structured
+- value: 0707614085
+  kind: government_id
+  group: structured
+- value: '3456781201'
+  kind: government_id
+  group: structured
+- value: 2026-WX-558120
+  kind: account
+  group: structured
+- value: 06 39 98 17 44
+  kind: phone
+  group: structured
+- value: '488201937'
+  kind: government_id
+  group: structured
+- value: '45723174000110'
+  kind: government_id
+  group: structured
+- value: MRTNDR 91H22 L219O
+  kind: government_id
+  group: structured
+- value: '204745284'
+  kind: government_id
+  group: structured
+- value: 07aaecr2971c1zj
+  kind: government_id
+  group: structured
+- value: 5YJSA1E26HF000337
+  kind: government_id
+  group: structured
+- value: +49 30 23125–664
+  kind: phone
+  group: structured
+- value: H12600452187344
+  kind: government_id
+  group: structured
+- value: PT50000201231234567890154
+  kind: account
+  group: structured
+decoys:
+- step
+- 4 of 9

@@ -1,34 +1,47 @@
-def add(a: int, b: int) -> int:
-    """Add two integers together.
+import logging
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Optional
 
-    Args:
-        a: First integer to add
-        b: Second integer to add
+import httpx
+from fastapi import FastAPI
 
-    Returns:
-        Sum of the two integers
-
-    Example:
-        >>> add(2, 3)
-        5
-
-    """
-    return a + b
+from src.chat.chat_controller import ChatController
+from src.config import Config
+from src.redaction.conceal import Detector
+from src.redaction.people import PeopleFinder
+from src.redaction.rules import find
+from src.redaction.shorten import Shortener
 
 
-def app(a: int, b: int) -> int:
-    """Execute the main application function that adds two integers.
+def load_detectors(config: Config) -> tuple[list[Detector], Shortener]:
+    """Rules for everything with a format, the model for names and addresses."""
+    people = PeopleFinder.load(config.people_model, config.people_model_threads)
+    detectors = [find, people.find]
+    return detectors, Shortener(people.tokenize, detectors, config.max_message_tokens)
 
-    Args:
-        a: First integer to add
-        b: Second integer to add
 
-    Returns:
-        Sum of the two integers via the add function
+def connect(config: Config) -> Optional[httpx.Client]:
+    """Open the connection to the provider, or None while the home has no key file."""
+    if not Path(config.provider_key_file).exists():
+        logging.warning("no provider key yet, every chat will be refused")
+        return None
+    key = Path(config.provider_key_file).read_text().strip()
+    return httpx.Client(
+        base_url=config.provider_url,
+        headers={"Authorization": f"Bearer {key}"} if key else {},
+        # Reason: a long answer may take minutes to start
+        timeout=httpx.Timeout(config.provider_timeout_s, connect=10),
+    )
 
-    Example:
-        >>> app(5, 7)
-        12
 
-    """
-    return add(a, b)
+def create_app(
+    provider: Optional[httpx.Client],
+    model: str,
+    detectors: Sequence[Detector],
+    shorten: Shortener,
+) -> FastAPI:
+    """Put the server together."""
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.include_router(ChatController(provider, model, detectors, shorten).router)
+    return app
