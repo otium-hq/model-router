@@ -4,6 +4,7 @@ import re
 from typing import Final
 
 from src.redaction.checks import count_digits, count_letters
+from src.redaction.contact import EMAIL
 
 # How far "it's private" may fall behind "it's nothing". Higher hides more
 LEANS: Final = {
@@ -108,6 +109,9 @@ def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int
     if kind == "account":
         # Reason: '5521" or "5522' are two numbers, and nobody finds them again as one
         parts = [match.span() for match in UNQUOTED.finditer(text, start, end)]
+    # Reason: "about invoice 5521" would be gone with it. A capital letter may be a name
+    if kind == "email" and EMAIL.sub("", text[start:end]).islower():
+        parts = [match.span() for match in EMAIL.finditer(text, start, end)] or parts
     if kind == "person" and (short := CONTRACTION.match(text, start, end)):
         parts = [(short.end(), end)]
     # Reason: the model takes the end of a sentence for part of an address
