@@ -75,6 +75,9 @@ CONTRACTION: Final = re.compile(
     r"(?i)\s*(?:i|you|he|she|it|we|they|that|there|here|who|what|where|let)['\u2019](?:m|re|s|ve|ll|d)(?!\w)"
 )
 UNQUOTED: Final = re.compile(r"[^\"'`\u2018\u2019\u201a\u201c\u201d\u201e]+")
+PATH: Final = re.compile(r"(?<![\w/.~])(?:~|\.{1,2})?(?:/[\w.@+-]+)+/?")
+# Reason: "/scans/Elm Road.pdf" goes on after the space, so only a path with a clear end counts
+PATH_END: Final = re.compile(r"/$|\.[a-z]\w*$")
 SECRET_LABEL: Final = re.compile(r"(?i)pass|pwd|key|secret|token|bearer|auth")
 SECRET_REACH: Final = 40
 MIN_ACCOUNT: Final = 6
@@ -111,6 +114,26 @@ def _is_plain(words: str) -> bool:
     )
 
 
+def _around_paths(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """An address without the file paths. One with a digit stays, it may be "12-elm-road.pdf"."""
+    edges = [start]
+    for path in PATH.finditer(text, start):
+        if path.start() >= end:
+            break
+        if PATH_END.search(path[0]) and not count_digits(path[0]):
+            edges += path.span()
+    parts: list[tuple[int, int]] = []
+    for first, last in zip(edges[::2], [*edges[1::2], end], strict=True):
+        # The last path can end after what was found
+        value = text[first:last] if first < last else ""
+        # Reason: without its second quote, a tool's answer can't be read
+        lone = '"' if value.count('"') == 1 else ""
+        after = first + len(value.rstrip(f" ({lone}"))
+        before = len(value) - len(value.lstrip(f" ,;:){lone}"))
+        parts.append((first + before, after))
+    return [(first, last) for first, last in parts if first < last]
+
+
 def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int]]:
     """Where the value itself is, without the words and marks the model took along."""
     parts = [(start, end)]
@@ -121,6 +144,8 @@ def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int
         parts = [match.span() for match in EMAIL.finditer(text, start, end)] or parts
     if kind == "person" and (short := CONTRACTION.match(text, start, end)):
         parts = [(short.end(), end)]
+    if kind == "address":
+        parts = _around_paths(text, start, end)
     # Reason: the model takes the end of a sentence for part of an address
     marks = " " if kind == "secret" else " .,;:!?"
     spans = [
