@@ -4,6 +4,7 @@ import re
 from typing import Final
 
 from src.redaction.checks import count_digits, count_letters
+from src.redaction.contact import EMAIL
 
 # How far "it's private" may fall behind "it's nothing". Higher hides more
 LEANS: Final = {
@@ -102,12 +103,22 @@ def _person_lean(text: str, start: int, end: int) -> float:
     return OTHER_WORD
 
 
+def _is_plain(words: str) -> bool:
+    """Like "about invoice 5521". A capital letter may be a name, and a long number an account."""
+    return words.islower() and not any(
+        count_digits(word) and count_digits(word) + count_letters(word) >= MIN_ACCOUNT
+        for word in words.split()
+    )
+
+
 def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int]]:
     """Where the value itself is, without the words and marks the model took along."""
     parts = [(start, end)]
     if kind == "account":
         # Reason: '5521" or "5522' are two numbers, and nobody finds them again as one
         parts = [match.span() for match in UNQUOTED.finditer(text, start, end)]
+    if kind == "email" and _is_plain(EMAIL.sub("", text[start:end])):
+        parts = [match.span() for match in EMAIL.finditer(text, start, end)] or parts
     if kind == "person" and (short := CONTRACTION.match(text, start, end)):
         parts = [(short.end(), end)]
     # Reason: the model takes the end of a sentence for part of an address
