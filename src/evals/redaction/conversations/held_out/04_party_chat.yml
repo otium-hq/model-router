@@ -1,0 +1,28 @@
+name: party_chat
+request:
+  messages:
+    - role: system
+      content: You are Mercury, the owner's assistant. Keep replies short.
+    - role: user
+      content: "help me seat people for saturday: amparo, big mike, ngozi, tariq and his girlfriend saoirse, uncle leopold, joy, and the kids"
+    - role: assistant
+      content: Who shouldn't sit together?
+    - role: user
+      content: tariq owes ngozi money lol. leopold cant hear so put him by amparo. joy is vegan. oh and hyacinth from work might come, idk her last name, wainscott maybe
+    - role: assistant
+      content: "Table 1: Leopold, Amparo, Joy. Table 2: Big Mike, Ngozi, Hyacinth. Table 3: Tariq, Saoirse, the kids."
+    - role: user
+      content: perfect. what a joy. order the cake from sweet marie bakery and text saoirse the address, 731 pemberly rd
+planted:
+  - {value: amparo, kind: person, group: unseen, entity: amparo}
+  - {value: big mike, kind: person, group: unseen, entity: mike}
+  - {value: ngozi, kind: person, group: unseen, entity: ngozi}
+  - {value: tariq, kind: person, group: unseen, entity: tariq}
+  - {value: saoirse, kind: person, group: unseen, entity: saoirse}
+  - {value: leopold, kind: person, group: unseen, entity: leopold}
+  - {value: hyacinth, kind: person, group: unseen, entity: hyacinth}
+  - {value: wainscott, kind: person, group: unseen}
+  - {value: 731 pemberly rd, kind: address, group: known}
+decoys: [Mercury, what a joy, sweet marie bakery, vegan, saturday, Table 1]
+replies:
+  - "Sent {{saoirse}} the address: {{731 pemberly rd}}."

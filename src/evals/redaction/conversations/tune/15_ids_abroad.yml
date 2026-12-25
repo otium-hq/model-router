@@ -1,0 +1,63 @@
+name: ids_abroad
+request:
+  messages:
+  - role: user
+    content: 'for the visa forms: canadian SIN 046 454 286, french number 285057800608441, italian codice fiscale RSSMRA85T10A562S, australian TFN 123 456 782'
+  - role: assistant
+    tool_calls:
+    - id: call_1
+      function:
+        name: save_note
+        arguments: '{"title": "visa", "text": "UK NI AB123456C, NHS 4010232137, CPF 52998224725, DNI 12345678-Z"}'
+  - role: tool
+    tool_call_id: call_1
+    content: '{"ok": true, "curp": "GODE561231HDFRRN09", "itin": "912-80-1234", "passport_mrz": "L898902C36UTO7408122F1204159ZE184226B10"}'
+  - role: user
+    content: 'us ones: EIN 47-1830265, medicare 1EG4TE5MK72, green card number SRC2190012345, form is I-485, section 7.2'
+planted:
+- value: 046 454 286
+  kind: government_id
+  group: structured
+- value: '285057800608441'
+  kind: government_id
+  group: structured
+- value: RSSMRA85T10A562S
+  kind: government_id
+  group: structured
+- value: 123 456 782
+  kind: government_id
+  group: structured
+- value: AB123456C
+  kind: government_id
+  group: structured
+- value: '4010232137'
+  kind: government_id
+  group: structured
+- value: '52998224725'
+  kind: government_id
+  group: structured
+- value: 12345678-Z
+  kind: government_id
+  group: structured
+- value: GODE561231HDFRRN09
+  kind: government_id
+  group: structured
+- value: 912-80-1234
+  kind: government_id
+  group: structured
+- value: L898902C36UTO7408122F1204159ZE184226B10
+  kind: government_id
+  group: structured
+- value: 47-1830265
+  kind: government_id
+  group: structured
+- value: 1EG4TE5MK72
+  kind: government_id
+  group: structured
+- value: SRC2190012345
+  kind: government_id
+  group: structured
+decoys:
+- I-485
+- section 7.2
+- visa forms

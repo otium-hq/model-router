@@ -1,0 +1,57 @@
+name: on_banking
+request:
+  messages:
+  - role: user
+    content: 'new payee: routing 0210 0002 1, account 000483920175. mexico one: CLABE 014180563290471287. vat 07643520567'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: exec
+        arguments: '{"command": "pay --to de44500105175407324931 --backup FR14 2004 1010 0505 0001 3M02 606 --amount 1250.00"}'
+  - role: tool
+    tool_call_id: c1
+    content: '{"from":73920184625,"iban":"GB29NWBK60161331926819","aba":322271627,"fee":4.5}'
+  - role: user
+    content: 'also ES91-2100-0418-4502-0005-1332 and PL61109010140000071219812874
+
+      savings acct # 6104-88273-1'
+planted:
+- value: 0210 0002 1
+  kind: account
+  group: structured
+- value: 000483920175
+  kind: account
+  group: structured
+- value: 014180563290471287
+  kind: account
+  group: structured
+- value: '07643520567'
+  kind: government_id
+  group: structured
+- value: de44500105175407324931
+  kind: account
+  group: structured
+- value: FR14 2004 1010 0505 0001 3M02 606
+  kind: account
+  group: structured
+- value: '73920184625'
+  kind: account
+  group: structured
+- value: GB29NWBK60161331926819
+  kind: account
+  group: structured
+- value: '322271627'
+  kind: account
+  group: structured
+- value: ES91-2100-0418-4502-0005-1332
+  kind: account
+  group: structured
+- value: PL61109010140000071219812874
+  kind: account
+  group: structured
+- value: 6104-88273-1
+  kind: account
+  group: structured
+decoys:
+- '1250.00'

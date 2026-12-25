@@ -1,0 +1,109 @@
+name: on_mixed_5
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      - landline: ''0161 496 0327''
+
+      - US passport: ''A41927355''
+
+      - CNPJ: ''11.444.777/0001-61''
+
+      - codice fiscale: ''VRDGPP80E15F205T''
+
+      - NIF: ''PT501964843''
+
+      - GSTIN: ''29AAGCB7383J1Z4'''
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: '* VIN — **wvwzzz1jz3w386752**
+
+      * mobile — **+1/206/555/0143**
+
+      * SSN — **329.60.1184**
+
+      * CURP — **MAAR790213HMNRLF03**
+
+      * numéro de sécu — **1851275115034 71**
+
+      * BSN — **2468 13 507**'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: '| who | what | value |
+
+      |---|---|---|
+
+      | p0 | TC kimlik | 539 021 748 98 |
+
+      | p1 | 주민번호 | 7909151548201 |
+
+      | p2 | born | the 5th of June 1949 |
+
+      | p3 | account number | 77120-554-019 |
+
+      | p4 | call | 312 555-0134 |'
+planted:
+- value: 0161 496 0327
+  kind: phone
+  group: structured
+- value: A41927355
+  kind: government_id
+  group: structured
+- value: 11.444.777/0001-61
+  kind: government_id
+  group: structured
+- value: VRDGPP80E15F205T
+  kind: government_id
+  group: structured
+- value: PT501964843
+  kind: government_id
+  group: structured
+- value: 29AAGCB7383J1Z4
+  kind: government_id
+  group: structured
+- value: wvwzzz1jz3w386752
+  kind: government_id
+  group: structured
+- value: +1/206/555/0143
+  kind: phone
+  group: structured
+- value: 329.60.1184
+  kind: government_id
+  group: structured
+- value: MAAR790213HMNRLF03
+  kind: government_id
+  group: structured
+- value: 1851275115034 71
+  kind: government_id
+  group: structured
+- value: 2468 13 507
+  kind: government_id
+  group: structured
+- value: 539 021 748 98
+  kind: government_id
+  group: structured
+- value: '7909151548201'
+  kind: government_id
+  group: structured
+- value: 77120-554-019
+  kind: account
+  group: structured
+- value: 312 555-0134
+  kind: phone
+  group: structured
+decoys:
+- step
+- 4 of 9

@@ -1,0 +1,95 @@
+name: on_mixed_9
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      routing 071000013, also driver''s license T64235197, also UK passport 533401372, also Rentenversicherungsnummer 15070649C103, also fødselsnummer 29079740983, also NRIC S9104825F,'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: '916 (CVV)
+
+      5425233430109903 (card)
+
+      9PV4EA2JM60 (Medicare)
+
+      ce872360d (NI number)
+
+      12345670900 (partita IVA)
+
+      6709199530 (personnummer)'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: '- TFN: ''112-233-443''
+
+      - member ID: ''R58820176''
+
+      - from overseas: ''0061 491 570 737''
+
+      - verification code: ''4819''
+
+      - SSN: ''508882013'''
+planted:
+- value: '071000013'
+  kind: account
+  group: structured
+- value: T64235197
+  kind: government_id
+  group: structured
+- value: '533401372'
+  kind: government_id
+  group: structured
+- value: 15070649C103
+  kind: government_id
+  group: structured
+- value: '29079740983'
+  kind: government_id
+  group: structured
+- value: S9104825F
+  kind: government_id
+  group: structured
+- value: '916'
+  kind: card
+  group: structured
+- value: '5425233430109903'
+  kind: card
+  group: structured
+- value: 9PV4EA2JM60
+  kind: government_id
+  group: structured
+- value: ce872360d
+  kind: government_id
+  group: structured
+- value: '12345670900'
+  kind: government_id
+  group: structured
+- value: '6709199530'
+  kind: government_id
+  group: structured
+- value: 112-233-443
+  kind: government_id
+  group: structured
+- value: R58820176
+  kind: account
+  group: structured
+- value: 0061 491 570 737
+  kind: phone
+  group: structured
+- value: '508882013'
+  kind: government_id
+  group: structured
+decoys:
+- step
+- 4 of 9

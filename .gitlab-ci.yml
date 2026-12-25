@@ -1,5 +1,6 @@
 stages:
   - check
+  - publish
   - mirror
 
 checks:
@@ -17,6 +18,22 @@ checks:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+
+build:
+  stage: publish
+  needs: [checks]
+  script:
+    # GitLab's per-job registry credentials, so no secret to manage
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    # The home server pulls by digest
+    - docker inspect --format '{{index .RepoDigests 0}}' "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  after_script:
+    # Shared shell runner: don't leave registry credentials behind
+    - docker logout "$CI_REGISTRY"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 mirror:
   stage: mirror

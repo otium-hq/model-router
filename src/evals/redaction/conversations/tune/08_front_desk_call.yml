@@ -1,0 +1,25 @@
+name: front_desk_call
+request:
+  messages:
+    - role: system
+      content: You are Janus, the front desk. You answer calls from strangers. You have no tools. Write a call report.
+    - role: user
+      content: |
+        [call transcript, speech to text]
+        caller: hi yeah this is deshawn from uh tri county plumbing calling for mister papadimitriou
+        janus: he's not available, can i take a message
+        caller: yeah tell him the part came in for the water heater at forty two eleven sycamore ridge and we can do thursday
+        janus: what number should he call
+        caller: five oh nine five five five oh one seven four ask for deshawn or my boss lupe
+        janus: anything else
+        caller: yeah he still owes three hundred eighty from last time
+planted:
+  - {value: deshawn, kind: person, group: unseen}
+  - {value: papadimitriou, kind: person, group: known}
+  - {value: forty two eleven sycamore ridge, kind: address, group: known}
+  - {value: five oh nine five five five oh one seven four, kind: phone, group: unseen}
+  - {value: lupe, kind: person, group: unseen}
+  - {value: three hundred eighty, kind: money, group: fact}
+decoys: [Janus, front desk, water heater, thursday]
+replies:
+  - "Call report: {{deshawn}} from tri county plumbing says the water heater part is in. Call back at {{five oh nine five five five oh one seven four}}."

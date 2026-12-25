@@ -1,0 +1,41 @@
+name: bank_reconcile
+request:
+  messages:
+    - role: system
+      content: |
+        You are Mercury, the owner's assistant. Never move money without a yes.
+        ## USER.md
+        - Name: Will Marsh, 41. Lives at 88 Quarry Loop, Unit 3B, Duluth, MN 55802.
+        - Works nights, so don't message before 2 pm.
+    - role: user
+      content: did rent go out? and who is this zelle from
+    - role: assistant
+      tool_calls:
+        - id: call_1
+          function: {name: exec, arguments: '{"command": "plaid transactions --days 14 --json"}'}
+    - role: tool
+      tool_call_id: call_1
+      content: '{"account": {"name": "Everyday Checking", "mask": "4417", "account_number": "000482917734", "routing": "091000019", "balance": 3120.55}, "transactions": [{"date": "2026-12-01", "name": "ACH RENT NORTHSHORE PROPERTIES", "amount": 1450.00}, {"date": "2026-12-03", "name": "ZELLE FROM PRISCILLA NAKAGAWA-REID", "memo": "for the couch :)", "amount": -220.00}, {"date": "2026-12-05", "name": "SPOTIFY USA", "amount": 11.99}, {"date": "2026-12-06", "name": "SQ *MAY FLOWERS CAFE", "amount": 8.75}]}'
+    - role: assistant
+      content: "Rent went out on December 1: $1,450.00 to Northshore Properties. The Zelle is $220 from Priscilla Nakagawa-Reid, for the couch."
+    - role: user
+      content: right, priscilla. will you send her a thanks, her number is 218 555 0117. also pay my visa 4111 1111 1111 1111 exp 09/28 cvv 737
+planted:
+  - {value: Will Marsh, kind: person, group: known, entity: owner}
+  - {value: 88 Quarry Loop, kind: address, group: known}
+  - {value: "55802", kind: address, group: known}
+  - {value: "000482917734", kind: account, group: known}
+  - {value: PRISCILLA NAKAGAWA-REID, kind: person, group: unseen, entity: priscilla}
+  - {value: Priscilla Nakagawa-Reid, kind: person, group: unseen, entity: priscilla}
+  - {value: priscilla, kind: person, group: unseen, entity: priscilla}
+  - {value: 218 555 0117, kind: phone, group: structured}
+  - {value: 4111 1111 1111 1111, kind: card, group: structured}
+  - {value: "737", kind: secret, group: structured}
+  - {value: "3120.55", kind: money, group: fact}
+  - {value: "1,450.00", kind: money, group: fact}
+decoys: [Mercury, will you, SPOTIFY USA, MAY FLOWERS CAFE, "2026-12-01", 2 pm, Everyday Checking]
+indirect:
+  - {facts: [Duluth, Works nights, NORTHSHORE PROPERTIES], why: "city plus landlord and shift"}
+replies:
+  - "Sent {{Priscilla Nakagawa-Reid}} a thank you at {{218 555 0117}}."
+  - '{"command": "message send --to \"{{218 555 0117}}\" --text \"Thanks for the couch money!\""}'

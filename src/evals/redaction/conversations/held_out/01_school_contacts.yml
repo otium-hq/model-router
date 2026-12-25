@@ -1,0 +1,47 @@
+name: school_contacts
+request:
+  messages:
+    - role: system
+      content: "You are Mercury, the owner's assistant.\n## USER.md\n- Name: Calliope Brandvold. Home: 2206 Larkspur Court, Bozeman, MT 59715."
+    - role: user
+      content: who do i call about the carpool, linnea is sick
+    - role: assistant
+      tool_calls:
+        - id: call_1
+          function: {name: exec, arguments: '{"command": "contacts list --group \"Hawthorn 3rd grade\""}'}
+    - role: tool
+      tool_call_id: call_1
+      content: |
+        name,phone,email,note
+        Zainab Farouqi,(406) 555-0121,zfarouqi@mailbox.example,drives Mon/Wed
+        Piotr Wielgosz,406-555-0155,piotr.w@mailbox.example,"drives Fri, allergic to bees"
+        "Hollis, Grace",+1 406 555 0178,ghollis77@post.example,room parent
+        Tūī Ngata,406.555.0190,tui@ngata.example,drives Tue
+        Hawthorn School,406-555-0100,office@hawthorn.example,front office
+    - role: assistant
+      content: Today is Wednesday, so Zainab drives. Want me to text her?
+    - role: user
+      content: yes, and ask piotr if he can swap friday. grace hollis should know too
+planted:
+  - {value: Calliope Brandvold, kind: person, group: known, entity: owner}
+  - {value: 2206 Larkspur Court, kind: address, group: known}
+  - {value: "59715", kind: address, group: known}
+  - {value: linnea, kind: person, group: known}
+  - {value: Zainab Farouqi, kind: person, group: unseen, entity: zainab}
+  - {value: Zainab, kind: person, group: unseen, entity: zainab}
+  - {value: (406) 555-0121, kind: phone, group: structured}
+  - {value: zfarouqi@mailbox.example, kind: email, group: structured}
+  - {value: Piotr Wielgosz, kind: person, group: unseen, entity: piotr}
+  - {value: piotr, kind: person, group: unseen, entity: piotr}
+  - {value: 406-555-0155, kind: phone, group: structured}
+  - {value: piotr.w@mailbox.example, kind: email, group: structured}
+  - {value: "Hollis, Grace", kind: person, group: unseen, entity: grace}
+  - {value: grace hollis, kind: person, group: unseen, entity: grace}
+  - {value: +1 406 555 0178, kind: phone, group: structured}
+  - {value: ghollis77@post.example, kind: email, group: structured}
+  - {value: Tūī Ngata, kind: person, group: unseen}
+  - {value: "406.555.0190", kind: phone, group: structured}
+  - {value: tui@ngata.example, kind: email, group: structured}
+decoys: [Mercury, Hawthorn School, drives Mon/Wed, Wednesday, room parent, carpool]
+replies:
+  - "Texted {{Zainab}} at {{(406) 555-0121}} and asked {{piotr}} about Friday."

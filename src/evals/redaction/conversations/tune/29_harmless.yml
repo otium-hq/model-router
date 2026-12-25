@@ -1,0 +1,40 @@
+name: harmless
+request:
+  messages:
+  - role: user
+    content: order the 12 mm bolts, part DIN 933-8.8, 250 pcs at $0.14, by 2027-02-14. invoice total 1,284.50 USD, kernel 6.18.48, build 24.11.20261130, isbn is fine to skip
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: http_get
+        arguments: '{"url": "https://shop.example.com/p/4471?ref=home&w=1200"}'
+  - role: tool
+    tool_call_id: c1
+    content: '{"status":200,"took_ms":318,"size":48213,"etag":"5d41402abc4b2a76b9719d911017c592","updated":"2026-12-23T16:10:00Z","lat":59.91387,"rating":4.7,"id":"0b1f8f0e-6f1c-4c6e-9a53-6c0f5b0f7a21"}'
+  - role: assistant
+    content: Room 204 is booked 14:00–15:30, 21.5 °C. Flight time 7 h 45.
+  - role: user
+    content: page 118 of 412, chapter 3.2.1; resolution 1200x2000; ran 5 km in 24:31; 1 cup = 236.6 ml
+planted: []
+decoys:
+- DIN 933-8.8
+- 250 pcs
+- '2027-02-14'
+- 1,284.50
+- 6.18.48
+- 24.11.20261130
+- '48213'
+- 5d41402abc4b2a76b9719d911017c592
+- '2026-12-23T16:10:00Z'
+- '59.91387'
+- 0b1f8f0e-6f1c-4c6e-9a53-6c0f5b0f7a21
+- Room 204
+- 14:00–15:30
+- 7 h 45
+- 118 of 412
+- 1200x2000
+- '24:31'
+- 236.6 ml
+- w=1200
+- 3.2.1

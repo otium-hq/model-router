@@ -1,0 +1,35 @@
+name: on_labelled
+request:
+  messages:
+  - role: user
+    content: 'insurance: member ID XQW 884 201 77, policy no. HO-3391-204-B, claim CLM/26/0094417. 9 Nov 1971 is when I was born; DOB on the form 11-09-71'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: enrol
+        arguments: '{"birthDate": "1971-11-09", "geburtsdatum": "23.6.2004", "policyNumber": "77A0412938", "start": "2027-01-01"}'
+  - role: tool
+    tool_call_id: c1
+    content: 'subscriber W2719 04458 ok; fecha de nacimiento: 30/05/1966; renewal 2027-06-30'
+  - role: user
+    content: kid's birthday is April 3, 2015, date of birth for grandma 1938.02.17
+planted:
+- value: XQW 884 201 77
+  kind: account
+  group: structured
+- value: HO-3391-204-B
+  kind: account
+  group: structured
+- value: CLM/26/0094417
+  kind: account
+  group: structured
+- value: 77A0412938
+  kind: account
+  group: structured
+- value: W2719 04458
+  kind: account
+  group: structured
+decoys:
+- '2027-01-01'
+- '2027-06-30'

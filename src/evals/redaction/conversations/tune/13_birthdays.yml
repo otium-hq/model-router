@@ -1,0 +1,22 @@
+name: birthdays
+request:
+  messages:
+  - role: user
+    content: 'add birthdays. DOB: 11/02/1959; born 1962-08-30; date of birth 30 Aug 1995; geb. 07.03.1988; née le 14/07/1979'
+  - role: assistant
+    tool_calls:
+    - id: call_1
+      function:
+        name: calendar_create
+        arguments: '{"title": "birthday", "date_of_birth": "2001-12-05", "remind": "09:00"}'
+  - role: tool
+    tool_call_id: call_1
+    content: '{"id": "evt_77", "birthDate": "19850416", "created": "2026-12-23T10:15:00Z"}'
+  - role: user
+    content: the meeting on 2027-02-11 stays, and the lease from 01/03/2024 too
+planted: []
+decoys:
+- '2026-12-23T10:15:00Z'
+- '2027-02-11'
+- 01/03/2024
+- 09:00

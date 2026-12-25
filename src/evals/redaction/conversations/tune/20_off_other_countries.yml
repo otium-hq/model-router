@@ -1,0 +1,91 @@
+name: off_other_countries
+request:
+  messages:
+  - role: user
+    content: 'more relatives'' papers: chile RUT 12.531.909-2, argentina CUIT 20-26756539-3, colombia cédula 1.032.456.789, china 360426199101010071, hong kong G123456(A), taiwan A123456789'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: save
+        arguments: '{"japan": "1234 5678 9018", "malaysia": "770305-02-1234", "israel": "39337423", "new_zealand": "49-098-576", "indonesia": "3171011708450001", "ontario": "5584-486-674-YM"}'
+  - role: tool
+    tool_call_id: c1
+    content: romania 1630615123457; bulgaria 7523169263; czech 710319/2745; greece 01013200009; croatia 33392005961; estonia 36805254218; austria 1237 010180; russia 112-233-445 95
+  - role: user
+    content: hungary TAJ 111 222 333, philippines SSS 34-1234567-8, my known traveler number TT118XKQ7, alien number A088-452-117
+planted:
+- value: 12.531.909-2
+  kind: government_id
+  group: structured
+- value: 20-26756539-3
+  kind: government_id
+  group: structured
+- value: 1.032.456.789
+  kind: government_id
+  group: structured
+- value: '360426199101010071'
+  kind: government_id
+  group: structured
+- value: G123456(A)
+  kind: government_id
+  group: structured
+- value: A123456789
+  kind: government_id
+  group: structured
+- value: 1234 5678 9018
+  kind: government_id
+  group: structured
+- value: 770305-02-1234
+  kind: government_id
+  group: structured
+- value: '39337423'
+  kind: government_id
+  group: structured
+- value: 49-098-576
+  kind: government_id
+  group: structured
+- value: '3171011708450001'
+  kind: government_id
+  group: structured
+- value: 5584-486-674-YM
+  kind: government_id
+  group: structured
+- value: '1630615123457'
+  kind: government_id
+  group: structured
+- value: '7523169263'
+  kind: government_id
+  group: structured
+- value: 710319/2745
+  kind: government_id
+  group: structured
+- value: 01013200009
+  kind: government_id
+  group: structured
+- value: '33392005961'
+  kind: government_id
+  group: structured
+- value: '36805254218'
+  kind: government_id
+  group: structured
+- value: 1237 010180
+  kind: government_id
+  group: structured
+- value: 112-233-445 95
+  kind: government_id
+  group: structured
+- value: 111 222 333
+  kind: government_id
+  group: structured
+- value: 34-1234567-8
+  kind: government_id
+  group: structured
+- value: TT118XKQ7
+  kind: government_id
+  group: structured
+- value: A088-452-117
+  kind: government_id
+  group: structured
+decoys:
+- relatives' papers

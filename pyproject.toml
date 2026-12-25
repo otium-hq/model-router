@@ -3,8 +3,14 @@ name = "model-router"
 version = "1.0.0-beta"
 requires-python = "==3.14.3"
 dependencies = [
+    "fastapi>=0.116.1",
+    "httpx>=0.28.1",
+    "numpy>=2.3",
+    "onnxruntime>=1.23",
     "pydantic>=2.9.2",
     "pyyaml>=6.0.2",
+    "tokenizers>=0.23.3,<1", # 1.0 has no text positions,
+    "uvicorn>=0.34.0",
 ]
 
 [tool.uv]
@@ -43,6 +49,9 @@ checks = ["depcheck", "format", "lint", "typecheck", "security"]
 unit = "pytest -vv src/*"
 integration = "pytest -vv tests/*"
 cover = "pytest -vv --cov"
+
+[tool.deptry]
+extend_exclude = [".*/test_.*\\.py"] # unit tests sit next to the code but use dev dependencies
 
 [tool.coverage.run]
 omit = ["*/test_*.py", "tests/*"]

@@ -1,0 +1,84 @@
+name: on_europe
+request:
+  messages:
+  - role: user
+    content: 'family registration. germany: Steuer-ID 36 574 261 809, Krankenkasse T482017367, Rentenversicherung 65 170839 J 003, Personalausweis L01X00T471. netherlands bsn 147852365'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: save
+        arguments: '{"belgium": "85.07.30-033.28", "poland": "85031724909", "portugal": "245 718 362", "sweden": "850709-4715", "finland": "131052-308T"}'
+  - role: tool
+    tool_call_id: c1
+    content: 'denmark 211062-5029
+
+      norway 151086 95088
+
+      switzerland 756.9217.0769.85
+
+      ireland 6433435OA
+
+      turkey 17345826332'
+  - role: user
+    content: 'me: 54362315K, wife NIE X-2482300-W, her mum bnclra62d51h501i, grandad''s sécu 1 45 06 75 056 042 11'
+planted:
+- value: 36 574 261 809
+  kind: government_id
+  group: structured
+- value: T482017367
+  kind: government_id
+  group: structured
+- value: 65 170839 J 003
+  kind: government_id
+  group: structured
+- value: L01X00T471
+  kind: government_id
+  group: structured
+- value: '147852365'
+  kind: government_id
+  group: structured
+- value: 85.07.30-033.28
+  kind: government_id
+  group: structured
+- value: '85031724909'
+  kind: government_id
+  group: structured
+- value: 245 718 362
+  kind: government_id
+  group: structured
+- value: 850709-4715
+  kind: government_id
+  group: structured
+- value: 131052-308T
+  kind: government_id
+  group: structured
+- value: 211062-5029
+  kind: government_id
+  group: structured
+- value: 151086 95088
+  kind: government_id
+  group: structured
+- value: 756.9217.0769.85
+  kind: government_id
+  group: structured
+- value: 6433435OA
+  kind: government_id
+  group: structured
+- value: '17345826332'
+  kind: government_id
+  group: structured
+- value: 54362315K
+  kind: government_id
+  group: structured
+- value: X-2482300-W
+  kind: government_id
+  group: structured
+- value: bnclra62d51h501i
+  kind: government_id
+  group: structured
+- value: 1 45 06 75 056 042 11
+  kind: government_id
+  group: structured
+decoys:
+- family registration

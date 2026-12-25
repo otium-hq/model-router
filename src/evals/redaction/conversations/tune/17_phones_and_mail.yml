@@ -1,0 +1,69 @@
+name: phones_and_mail
+request:
+  messages:
+  - role: user
+    content: 'text all of them: +44 7700 900418, +44 (0)20 7946 0852, 1.415.555.0139, +1-212-555-0166, 001 646 555 0108, +61 491 570 156'
+  - role: assistant
+    tool_calls:
+    - id: call_1
+      function:
+        name: send_message
+        arguments: '{"to": "+14155550191", "text": "call me at 415-555-0123 x204 or wren.t@mail.example.org"}'
+  - role: tool
+    tool_call_id: call_1
+    content: '{"delivered":["+33 1 99 00 38 27","+49 (0)30 23125 088"],"bounced":["o''brien_t@example.ie","T.WREN@EXAMPLE.COM"],"took_ms":1415}'
+  - role: user
+    content: also mailto:front-desk@clinic.example and the fax +1 (312) 555-0170. version 1.415.2 is what they run, ip 10.0.4.15
+planted:
+- value: +44 7700 900418
+  kind: phone
+  group: structured
+- value: +44 (0)20 7946 0852
+  kind: phone
+  group: structured
+- value: 1.415.555.0139
+  kind: phone
+  group: structured
+- value: +1-212-555-0166
+  kind: phone
+  group: structured
+- value: 001 646 555 0108
+  kind: phone
+  group: structured
+- value: +61 491 570 156
+  kind: phone
+  group: structured
+- value: '+14155550191'
+  kind: phone
+  group: structured
+- value: 415-555-0123
+  kind: phone
+  group: structured
+- value: wren.t@mail.example.org
+  kind: email
+  group: structured
+- value: +33 1 99 00 38 27
+  kind: phone
+  group: structured
+- value: +49 (0)30 23125 088
+  kind: phone
+  group: structured
+- value: o'brien_t@example.ie
+  kind: email
+  group: structured
+- value: T.WREN@EXAMPLE.COM
+  kind: email
+  group: structured
+- value: front-desk@clinic.example
+  kind: email
+  group: structured
+- value: +1 (312) 555-0170
+  kind: phone
+  group: structured
+decoys:
+- 1.415.2
+- 10.0.4.15
+- '1415'
+- x204
+replies:
+- I texted {{+1-212-555-0166}} and mailed {{o'brien_t@example.ie}}.

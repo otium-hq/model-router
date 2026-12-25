@@ -1,0 +1,88 @@
+name: on_mixed_4
+request:
+  messages:
+  - role: user
+    content: "check these for me\n<record>\n  <item name=\"call\">206‑555‑0128</item>\n  <item name=\"EIN\">36-4087129</item>\n  <item name=\"CPF\">714.602.380-01</item>\n  <item name=\"NIE\">Y5074419N</item>\n  <item name=\"PESEL\">44051401359</item>\n  <item name=\"PAN\">bqzpm4418k</item>\n</record>"
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: MRZ P7401922X8GBR9103147M3006125<<<<<<<<<<<<<<02, also mail TVALE99@EXAMPLE.NET, also CLABE 072690001234567895, also SIN 716044177, also PPS 8234519sw, also Personalausweisnummer T22000129 3,
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: '756 3047 5009 62 (AHV)
+
+      680711 5230 080 (SA ID)
+
+      G-552907 (verification code)
+
+      at61 1904 3002 3457 3201 (IBAN)
+
+      +33(0)639980152 (mobile)
+
+      SE45 5000 0000 0583 9825 7466 (IBAN)'
+planted:
+- value: 206‑555‑0128
+  kind: phone
+  group: structured
+- value: 36-4087129
+  kind: government_id
+  group: structured
+- value: 714.602.380-01
+  kind: government_id
+  group: structured
+- value: Y5074419N
+  kind: government_id
+  group: structured
+- value: '44051401359'
+  kind: government_id
+  group: structured
+- value: bqzpm4418k
+  kind: government_id
+  group: structured
+- value: P7401922X8GBR9103147M3006125<<<<<<<<<<<<<<02
+  kind: government_id
+  group: structured
+- value: TVALE99@EXAMPLE.NET
+  kind: email
+  group: structured
+- value: 072690001234567895
+  kind: account
+  group: structured
+- value: '716044177'
+  kind: government_id
+  group: structured
+- value: 8234519sw
+  kind: government_id
+  group: structured
+- value: T22000129 3
+  kind: government_id
+  group: structured
+- value: 756 3047 5009 62
+  kind: government_id
+  group: structured
+- value: 680711 5230 080
+  kind: government_id
+  group: structured
+- value: at61 1904 3002 3457 3201
+  kind: account
+  group: structured
+- value: +33(0)639980152
+  kind: phone
+  group: structured
+- value: SE45 5000 0000 0583 9825 7466
+  kind: account
+  group: structured
+decoys:
+- step
+- 4 of 9

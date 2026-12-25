@@ -1,0 +1,80 @@
+name: on_contacts
+request:
+  messages:
+  - role: user
+    content: ring 020 7946 0018 or 01 99 00 41 63, else (503) 555-0142 / 503.555.0188. from abroad 0049 30 23125 447, +351 21 555 0137, +55 (11) 95555-0162
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: send_message
+        arguments: '{"to": "+15035550119", "body": "mail nora_k+school@mail.example.net or K.Oyelaran@example.co.uk"}'
+  - role: tool
+    tool_call_id: c1
+    content: 'BEGIN:VCARD
+
+      TEL;TYPE=CELL:+81-90-5555-0173
+
+      TEL:5035550156
+
+      EMAIL:a-b.c@sub.example.org
+
+      REV:20261130T081500Z
+
+      END:VCARD'
+  - role: user
+    content: aussie mobile 0491 570 006, berlin office 030 23125 771, tel:+1-503-555-0104, and (billing@example.io)
+planted:
+- value: 020 7946 0018
+  kind: phone
+  group: structured
+- value: 01 99 00 41 63
+  kind: phone
+  group: structured
+- value: (503) 555-0142
+  kind: phone
+  group: structured
+- value: 503.555.0188
+  kind: phone
+  group: structured
+- value: 0049 30 23125 447
+  kind: phone
+  group: structured
+- value: +351 21 555 0137
+  kind: phone
+  group: structured
+- value: +55 (11) 95555-0162
+  kind: phone
+  group: structured
+- value: '+15035550119'
+  kind: phone
+  group: structured
+- value: nora_k+school@mail.example.net
+  kind: email
+  group: structured
+- value: K.Oyelaran@example.co.uk
+  kind: email
+  group: structured
+- value: +81-90-5555-0173
+  kind: phone
+  group: structured
+- value: '5035550156'
+  kind: phone
+  group: structured
+- value: a-b.c@sub.example.org
+  kind: email
+  group: structured
+- value: 0491 570 006
+  kind: phone
+  group: structured
+- value: 030 23125 771
+  kind: phone
+  group: structured
+- value: +1-503-555-0104
+  kind: phone
+  group: structured
+- value: billing@example.io
+  kind: email
+  group: structured
+decoys:
+- REV:20261130T081500Z

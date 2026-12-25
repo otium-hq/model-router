@@ -1,0 +1,108 @@
+name: on_mixed_7
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      BE68539007547034 (IBAN)
+
+      1283746513 (NPI)
+
+      485-777-3457 (NHS)
+
+      86 095 742 719 (Steuer-ID)
+
+      010594A0020 (henkilötunnus)
+
+      53004085616 (ABN)'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: '- policy number: ''AU 4471 9023 C''
+
+      - call: ''(425)555-0109''
+
+      - EIN: ''20 5519038''
+
+      - CPF: ''231002999-81''
+
+      - NIE: ''z1893275n''
+
+      - PESEL: ''92020845918'''
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: '* PAN — **AFZPK 7190 K**
+
+      * MRZ — **LM39201751FRA7208093F2911042<<<<<<<<<<<<<<08**
+
+      * mail — **t_vale-home@post.example.org**
+
+      * SSN — **457‑55‑5462**
+
+      * card — **3528–0007–0000–0000**'
+planted:
+- value: BE68539007547034
+  kind: account
+  group: structured
+- value: '1283746513'
+  kind: government_id
+  group: structured
+- value: 485-777-3457
+  kind: government_id
+  group: structured
+- value: 86 095 742 719
+  kind: government_id
+  group: structured
+- value: 010594A0020
+  kind: government_id
+  group: structured
+- value: '53004085616'
+  kind: government_id
+  group: structured
+- value: AU 4471 9023 C
+  kind: account
+  group: structured
+- value: (425)555-0109
+  kind: phone
+  group: structured
+- value: 20 5519038
+  kind: government_id
+  group: structured
+- value: 231002999-81
+  kind: government_id
+  group: structured
+- value: z1893275n
+  kind: government_id
+  group: structured
+- value: '92020845918'
+  kind: government_id
+  group: structured
+- value: AFZPK 7190 K
+  kind: government_id
+  group: structured
+- value: LM39201751FRA7208093F2911042<<<<<<<<<<<<<<08
+  kind: government_id
+  group: structured
+- value: t_vale-home@post.example.org
+  kind: email
+  group: structured
+- value: 457‑55‑5462
+  kind: government_id
+  group: structured
+- value: 3528–0007–0000–0000
+  kind: card
+  group: structured
+decoys:
+- step
+- 4 of 9

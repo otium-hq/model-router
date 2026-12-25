@@ -1,0 +1,29 @@
+name: clinic_french
+request:
+  messages:
+    - role: system
+      content: You are Atlas, the body coach. Reply in the user's language.
+    - role: user
+      content: lis le compte rendu et dis-moi si c'est grave
+    - role: tool
+      tool_call_id: call_1
+      content: '{"etablissement": "Clinique des Tilleuls", "patient": "BEAUCHEMIN Apolline", "ne_le": "23/05/1979", "nir": "2 79 05 69 123 456 78", "medecin": "Dr Thibault Ker\u00e9on", "adresse": "8 impasse du Vieux Lavoir, 69005 Lyon", "tel": "04 99 55 01 42", "conclusion": "Nodule thyro\u00efdien de 9 mm, EU-TIRADS 3. Contr\u00f4le dans 12 mois."}'
+    - role: assistant
+      content: "Rien d'inquiétant : un nodule de 9 mm, classé EU-TIRADS 3. Le Dr Keréon propose un contrôle dans 12 mois."
+    - role: user
+      content: ok, préviens ma sœur Capucine et mon mari Loïc Tranchemontagne
+planted:
+  - {value: BEAUCHEMIN Apolline, kind: person, group: known, entity: owner}
+  - {value: 2 79 05 69 123 456 78, kind: government_id, group: structured}
+  - {value: Thibault Keréon, kind: person, group: unseen, entity: doctor}
+  - {value: Keréon, kind: person, group: unseen, entity: doctor}
+  - {value: 8 impasse du Vieux Lavoir, kind: address, group: unseen}
+  - {value: 04 99 55 01 42, kind: phone, group: structured}
+  - {value: Capucine, kind: person, group: unseen}
+  - {value: Loïc Tranchemontagne, kind: person, group: unseen}
+  - {value: EU-TIRADS 3, kind: health, group: fact}
+decoys: [Atlas, 12 mois, 9 mm, mari]
+indirect:
+  - {facts: [Clinique des Tilleuls, EU-TIRADS 3], why: clinic plus an exact finding}
+replies:
+  - "J'ai prévenu {{Capucine}} et {{Loïc Tranchemontagne}}. Le rendez-vous avec le Dr {{Keréon}} est à prendre dans 12 mois."

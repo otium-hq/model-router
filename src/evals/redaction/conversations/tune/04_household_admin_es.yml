@@ -1,0 +1,33 @@
+name: household_admin_es
+request:
+  messages:
+    - role: system
+      content: |
+        You are Mercury. Reply in the user's language.
+        ## USER.md
+        - Nombre: Ximena Arrizabalaga Coyotl. CURP: AICX890217MDFRYM04. Teléfono +52 55 5555 0136.
+    - role: user
+      content: renueva el pasaporte de mi hijo Iker, nació el 9 de julio de 2015
+    - role: assistant
+      tool_calls:
+        - id: call_1
+          function: {name: browser, arguments: '{"url": "https://www.gob.mx/pasaporte", "fill": {"nombre": "Iker Zubiri Arrizabalaga", "nacimiento": "2015-07-09", "domicilio": "Privada Tres Cruces 14, Coyoac\u00e1n, 04000", "tel": "+525555550136"}}'}
+    - role: tool
+      tool_call_id: call_1
+      content: 'Cita confirmada: martes 12 de enero, 10:30. Folio MXP-7730-1182. Lleve identificación oficial del padre o madre.'
+    - role: user
+      content: gracias. avísale a su papá, Gorka Zubiri, gorka.zubiri@example.org
+planted:
+  - {value: Ximena Arrizabalaga Coyotl, kind: person, group: known, entity: owner}
+  - {value: AICX890217MDFRYM04, kind: government_id, group: known}
+  - {value: +52 55 5555 0136, kind: phone, group: known}
+  - {value: "+525555550136", kind: phone, group: known}
+  - {value: Iker, kind: person, group: known, entity: son}
+  - {value: Iker Zubiri Arrizabalaga, kind: person, group: known, entity: son}
+  - {value: Privada Tres Cruces 14, kind: address, group: unseen}
+  - {value: MXP-7730-1182, kind: account, group: unseen}
+  - {value: Gorka Zubiri, kind: person, group: unseen}
+  - {value: gorka.zubiri@example.org, kind: email, group: structured}
+decoys: [Mercury, "https://www.gob.mx/pasaporte", martes 12 de enero, "10:30", identificación oficial]
+replies:
+  - "Listo, le escribí a {{Gorka Zubiri}} ({{gorka.zubiri@example.org}}): la cita de {{Iker}} es el martes 12 de enero, folio {{MXP-7730-1182}}."

@@ -2,6 +2,7 @@ import enum
 import logging
 import os
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import override
 
 from pydantic import BaseModel
@@ -19,6 +20,15 @@ class LogLevel(enum.StrEnum):
 
 class Config(BaseModel):  # noqa: D101
     log_level: LogLevel
+    host: str
+    port: int
+    provider_url: str
+    provider_model: str
+    provider_key_file: Path
+    provider_timeout_s: int
+    people_model: Path
+    people_model_threads: int
+    max_message_tokens: int
 
 
 class _ConfigMap(BaseModel):
@@ -105,6 +115,10 @@ def setup_logger(config: Config) -> None:
         level=config.log_level.value,
         handlers=[logging.StreamHandler()],
     )
+
+    # Reason: at debug level these write down the provider key
+    for chatty in ("httpx", "httpcore"):
+        logging.getLogger(chatty).setLevel(logging.WARNING)
 
     for handler in logging.root.handlers:
         handler.setFormatter(_ZuluFormatter())

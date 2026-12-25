@@ -1,0 +1,100 @@
+name: on_mixed_1
+request:
+  messages:
+  - role: user
+    content: 'check these for me
+
+      | who | what | value |
+
+      |---|---|---|
+
+      | p0 | mail | tamsin.vale@example.com |
+
+      | p1 | CLABE | 002 010 07777777777 1 |
+
+      | p2 | SIN | 521-993-808 |
+
+      | p3 | PPS | 1234567T |
+
+      | p4 | Personalausweisnummer | LZ6311T475 |
+
+      | p5 | AHV | 7561234567897 |'
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: lookup
+        arguments: '{"batch": 1, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c1
+    content: 'field;value;ok
+
+      "SA ID";"9202240045081";1
+
+      "verification code";"830 174";1
+
+      "IBAN";"CH93 0076 2011 6238 5295 7";1
+
+      "NPI";"1902837461";1
+
+      "NHS";"701 204 8816";1
+
+      "Steuer-ID";"47036892816";1'
+  - role: assistant
+    tool_calls:
+    - id: c2
+      function:
+        name: lookup
+        arguments: '{"batch": 2, "step": "4 of 9"}'
+  - role: tool
+    tool_call_id: c2
+    content: "<record>\n  <item name=\"henkilötunnus\">290268-311w</item>\n  <item name=\"ABN\">33-102-417-032</item>\n  <item name=\"policy number\">9918-HB-2207</item>\n  <item name=\"call\">1 (312) 555 0186</item>\n  <item name=\"born\">1957/10/21</item>\n  <item name=\"born\">Aug. 17, 2008</item>\n</record>"
+planted:
+- value: tamsin.vale@example.com
+  kind: email
+  group: structured
+- value: 002 010 07777777777 1
+  kind: account
+  group: structured
+- value: 521-993-808
+  kind: government_id
+  group: structured
+- value: 1234567T
+  kind: government_id
+  group: structured
+- value: LZ6311T475
+  kind: government_id
+  group: structured
+- value: '7561234567897'
+  kind: government_id
+  group: structured
+- value: '9202240045081'
+  kind: government_id
+  group: structured
+- value: CH93 0076 2011 6238 5295 7
+  kind: account
+  group: structured
+- value: '1902837461'
+  kind: government_id
+  group: structured
+- value: 701 204 8816
+  kind: government_id
+  group: structured
+- value: '47036892816'
+  kind: government_id
+  group: structured
+- value: 290268-311w
+  kind: government_id
+  group: structured
+- value: 33-102-417-032
+  kind: government_id
+  group: structured
+- value: 9918-HB-2207
+  kind: account
+  group: structured
+- value: 1 (312) 555 0186
+  kind: phone
+  group: structured
+decoys:
+- step
+- 4 of 9

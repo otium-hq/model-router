@@ -1,0 +1,61 @@
+name: off_everyday
+request:
+  messages:
+  - role: user
+    content: plate 8KTR294, frequent flyer BA 4471 9920, library card P-20714, student number s1938274, uk sort code 60-16-13 with account 31926819
+  - role: assistant
+    tool_calls:
+    - id: c1
+      function:
+        name: book
+        arguments: '{"loyalty": "MR-88214-QX", "booking_ref": "QZ7LMP", "imei": "356938035643809"}'
+  - role: tool
+    tool_call_id: c1
+    content: electric meter M 0047 118 K; patient chart MRN 55-20-83; prescription Rx 7719204-03; table for 4 at 19:30
+  - role: user
+    content: mum turned 70 this spring, she's 12/3/1956 vintage. dog's chip 985 112 004 718 263. paypal @wrentally88
+planted:
+- value: 8KTR294
+  kind: government_id
+  group: structured
+- value: BA 4471 9920
+  kind: account
+  group: structured
+- value: P-20714
+  kind: account
+  group: structured
+- value: s1938274
+  kind: account
+  group: structured
+- value: 60-16-13
+  kind: account
+  group: structured
+- value: '31926819'
+  kind: account
+  group: structured
+- value: MR-88214-QX
+  kind: account
+  group: structured
+- value: QZ7LMP
+  kind: account
+  group: structured
+- value: '356938035643809'
+  kind: account
+  group: structured
+- value: M 0047 118 K
+  kind: account
+  group: structured
+- value: MRN 55-20-83
+  kind: account
+  group: structured
+- value: Rx 7719204-03
+  kind: account
+  group: structured
+- value: 985 112 004 718 263
+  kind: account
+  group: structured
+- value: '@wrentally88'
+  kind: account
+  group: structured
+decoys:
+- table for 4 at 19:30
