@@ -69,6 +69,11 @@ MACHINE_SHAPES: Final = re.compile(
 SIZE: Final = re.compile(
     r"(?i) ?(?:ms|sec\w*|min\w*|hours?|bytes|[kmgt]i?b|rows?|lines|items|files|records|tokens|requests)(?!\w)"
 )
+# Reason: "You're OTIUM" would make "You're" a name, and hide it all over the instructions
+CONTRACTION: Final = re.compile(
+    r"(?i)\s*(?:i|you|he|she|it|we|they|that|there|here|who|what|where|let)['\u2019](?:m|re|s|ve|ll|d)(?!\w)"
+)
+UNQUOTED: Final = re.compile(r'[^"\u201c\u201d\u201e]+')
 SECRET_LABEL: Final = re.compile(r"(?i)pass|pwd|key|secret|token|bearer|auth")
 SECRET_REACH: Final = 40
 MIN_ACCOUNT: Final = 6
@@ -95,6 +100,26 @@ def _person_lean(text: str, start: int, end: int) -> float:
     if NAME.fullmatch(word) and not FIELD.match(text, end):
         return WRITTEN_AS_NAME
     return OTHER_WORD
+
+
+def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int]]:
+    """Where the value itself is, without the words and marks the model took along."""
+    parts = [(start, end)]
+    if kind == "account":
+        # Reason: '5521" or "5522' are two numbers, and nobody finds them again as one
+        parts = [match.span() for match in UNQUOTED.finditer(text, start, end)]
+    if kind == "person" and (short := CONTRACTION.match(text, start, end)):
+        parts = [(short.end(), end)]
+    # Reason: the model takes the end of a sentence for part of an address
+    marks = " " if kind == "secret" else " .,;:!?"
+    spans = [
+        (
+            last - len(text[first:last].lstrip()),
+            first + len(text[first:last].rstrip(marks + "\n\t")),
+        )
+        for first, last in parts
+    ]
+    return [(first, last) for first, last in spans if first < last]
 
 
 def is_believable(text: str, start: int, end: int, kind: str, margin: float) -> bool:

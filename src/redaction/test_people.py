@@ -49,6 +49,31 @@ def test_the_end_of_a_sentence_is_not_part_of_an_address() -> None:
     assert actual == [Span(start=7, end=25, kind="email")]
 
 
+@pytest.mark.parametrize(
+    ("text", "kind", "hidden"),
+    [
+        ("You're OTIUM", "private_person", ["OTIUM"]),
+        ("You\u2019re", "private_person", []),
+        ("O'Brien-Katz", "private_person", ["O'Brien-Katz"]),
+        ('5521" ? Probably "5521', "account_number", []),
+        ('KX-88204417" or "KX-88204418', "account_number", ["KX-88204417", "KX-88204418"]),
+    ],
+)  # fmt: skip
+def test_only_the_value_itself_is_hidden(
+    text: str, kind: str, hidden: list[str]
+) -> None:
+    """ "You're" became a name everywhere, and a payment went out with a made-up reference."""
+    # arrange
+    size = len(text.split())
+    tags = [f"B-{kind}", *[f"I-{kind}"] * (size - 2), f"E-{kind}"]
+    tags = tags if size > 1 else [f"S-{kind}"]
+    finder = PeopleFinder(_words, lambda _: _scores(tags))
+    # act
+    actual = [text[span.start : span.end] for span in finder.find(text)]
+    # assert
+    assert actual == hidden
+
+
 def test_a_broken_run_of_tags_still_hides_the_whole_name() -> None:
     """Leaving out the first word would send half a name."""
     # arrange: the model is unsure about the first word, and an end can't stand alone
