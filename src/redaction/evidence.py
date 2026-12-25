@@ -73,7 +73,7 @@ SIZE: Final = re.compile(
 CONTRACTION: Final = re.compile(
     r"(?i)\s*(?:i|you|he|she|it|we|they|that|there|here|who|what|where|let)['\u2019](?:m|re|s|ve|ll|d)(?!\w)"
 )
-UNQUOTED: Final = re.compile(r'[^"\u201c\u201d\u201e]+')
+UNQUOTED: Final = re.compile(r"[^\"'`\u2018\u2019\u201a\u201c\u201d\u201e]+")
 SECRET_LABEL: Final = re.compile(r"(?i)pass|pwd|key|secret|token|bearer|auth")
 SECRET_REACH: Final = 40
 MIN_ACCOUNT: Final = 6
