@@ -18,8 +18,9 @@ Body = dict[str, JsonValue]
 # Reason: {"label": "passport no", "value": "X48291"}: "value" would come between the two
 NO_LABEL: Final = frozenset({"value", "val", "text", "content", "data", "answer"})
 
-# Where agents send the model's own thinking back
+# Agents send the model's own thinking and tool calls back
 THINKING: Final = "reasoning_content"
+CALLS: Final = "tool_calls"
 HIDDEN_IN: Final = ("tools", "response_format", "messages")
 # Up to this long, a name can be a normal word in small letters
 SHORT_NAME: Final = 5
@@ -154,12 +155,10 @@ def _swapper(found: dict[str, str], standins: StandIns) -> Callable[[Piece], str
     return swap
 
 
-def _split(item: JsonValue) -> tuple[JsonValue, JsonValue]:
-    """A message without the model's own thinking, and the thinking."""
-    if not isinstance(item, dict) or THINKING not in item:
-        return item, None
-    rest: JsonValue = {key: value for key, value in item.items() if key != THINKING}
-    return rest, item[THINKING]
+def _without(item: JsonValue, *keys: str) -> JsonValue:
+    if not isinstance(item, dict):
+        return item
+    return {key: value for key, value in item.items() if key not in keys}
 
 
 def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Body:
@@ -178,20 +177,17 @@ def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Bo
     standins.avoid(json.dumps(parts, ensure_ascii=False))
     lists = [part if isinstance(part, list) else [part] for part in parts.values()]
     items = [item for part in lists for item in part]
-    found = _find_in([_split(item)[0] for item in items], detectors)
-    thought: dict[str, str] = {}
+    found = _find_in([_without(i, THINKING, CALLS) for i in items], detectors)
+    own: dict[str, str] = {}
 
     def hide(item: JsonValue) -> JsonValue:
-        rest, thinking = _split(item)
-        if thinking is not None:
-            # Reason: thinking is untidy, the finders take too much in it. From here on only,
-            # so a tool's answer is safe and what the person said before stays
-            thought.update(_find_in([thinking], detectors))
-        swap = _swapper(thought | found, standins)
-        hidden = walk(rest, swap)
-        if thinking is None or not isinstance(hidden, dict):
-            return hidden
-        return hidden | {THINKING: walk(thinking, swap)}
+        # Reason: in its thinking and searches, "mango salad" can look like a name. From here on
+        # only, so a tool's answer is safe and what the person said before stays
+        if isinstance(item, dict) and THINKING in item:
+            own.update(_find_in([item[THINKING]], detectors))
+        if isinstance(item, dict) and CALLS in item:
+            own.update(_find_in([_without(item, THINKING)], detectors))
+        return walk(item, _swapper(own | found, standins))
 
     return body | {
         key: [hide(item) for item in part] if isinstance(part, list) else hide(part)
