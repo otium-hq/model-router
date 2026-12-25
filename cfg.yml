@@ -1,4 +1,5 @@
 # in_home: true only if this very model runs in the home: it gets every request as it is. Left out, everything personal is hidden
+# public_prompts: files or folders with our own prompts. Names in their lines aren't hidden. Never notes of the owner or an agent
 # max_message_tokens: how much of one tool result or user message is checked and sent. 5,000 take about 6 s, the most we accept is 10
 local:
   log_level: DEBUG
@@ -11,6 +12,7 @@ local:
   people_model: models/privacy-filter
   people_model_threads: 4
   max_message_tokens: 5000
+  public_prompts: []
 # Reason: 8081 is a stand-in, no online provider until the redactor passes the blind test
 beta:
   log_level: INFO
@@ -23,3 +25,4 @@ beta:
   people_model: models/privacy-filter
   people_model_threads: 4
   max_message_tokens: 5000
+  public_prompts: []
