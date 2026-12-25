@@ -23,6 +23,9 @@ LABEL: Final = re.compile(
 )
 # Links, paths and times
 MACHINE: Final = re.compile(r"://|/\w|^\d{4}-\d\d-\d\dT")
+TIMESTAMP: Final = re.compile(
+    r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:[.,]\d{1,9})?)?(?:Z|[+-]\d\d:?\d\d)?"
+)
 LABEL_REACH: Final = 80
 WRITTEN_AS_NAME: Final = 4.0
 OTHER_WORD: Final = 1.0
@@ -79,6 +82,9 @@ def _is_machine(text: str, start: int, end: int) -> bool:
     ):
         return False
     if value.strip().isdigit() and SIZE.match(text, end):
+        return True
+    # Reason: the model needs times for calendars and logs. Next to anything else, all of it is hidden
+    if TIMESTAMP.fullmatch(value.strip()):
         return True
     rest = MACHINE_SHAPES.sub("", value)
     return rest != value and count_digits(rest) < 3

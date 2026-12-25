@@ -168,6 +168,10 @@ def test_a_word_not_written_like_a_name_needs_more_evidence(
             True,
         ),
         ("ref KX-88204417", "KX-88204417", True),
+        ("2026-12-23T03:02:10Z backup", "2026-12-23T03:02:10Z", False),
+        ("start 2027-01-31T14:00 end", "2027-01-31T14:00", False),
+        ("2026-12-23T03:02:10.512+01:00", "2026-12-23T03:02:10.512+01:00", False),
+        ("2026-12-23T03:02:10Z KX-88204417", "2026-12-23T03:02:10Z KX-88204417", True),
     ],
 )
 def test_machine_numbers_stay(text: str, found: str, hidden: bool) -> None:
