@@ -57,6 +57,8 @@ def test_the_end_of_a_sentence_is_not_part_of_an_address() -> None:
         ("O'Brien-Katz", "private_person", ["O'Brien-Katz"]),
         ("to ida@post.example about invoice 5521", "private_email", ["ida@post.example"]),
         ("Bram bram@post.example", "private_email", ["Bram bram@post.example"]),
+        ("account 88204417 ida@post.example", "private_email", ["account 88204417 ida@post.example"]),
+        ("kx-88204418 ida@post.example", "private_email", ["kx-88204418 ida@post.example"]),
         ("ida at post dot example", "private_email", ["ida at post dot example"]),
         ('5521" ? Probably "5521', "account_number", []),
         ("5521' or '5522", "account_number", []),
