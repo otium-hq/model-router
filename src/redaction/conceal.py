@@ -18,10 +18,11 @@ Body = dict[str, JsonValue]
 # Reason: {"label": "passport no", "value": "X48291"}: "value" would come between the two
 NO_LABEL: Final = frozenset({"value", "val", "text", "content", "data", "answer"})
 
-HIDDEN_IN: Final = ("messages", "tools", "response_format")
+# Where agents send the model's own thinking back
+THINKING: Final = "reasoning_content"
+HIDDEN_IN: Final = ("tools", "response_format", "messages")
 # Up to this long, a name can be a normal word in small letters
 SHORT_NAME: Final = 5
-
 
 LABEL_WORD: Final = re.compile(r"[A-Za-z]{3,}[ :]+")
 
@@ -116,30 +117,23 @@ def _spellings(value: str, kind: str) -> str:
     return rf"(?i:{re.escape(value)})"
 
 
-def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Body:
-    """Hide every personal value in a request.
-
-    Args:
-        body: A chat completions request
-        detectors: Each finds the spans to hide in a text
-        standins: This conversation's stand-ins; new ones are added
-
-    Returns:
-        The request to send, with a stand-in for each value wherever it occurs
-
-    """
-    parts = {key: body[key] for key in HIDDEN_IN if key in body}
-    standins.avoid(json.dumps(parts, ensure_ascii=False))
+def _find_in(
+    items: Sequence[JsonValue], detectors: Sequence[Detector]
+) -> dict[str, str]:
+    """Every personal value in some messages or tools, and its kind."""
     found: dict[str, str] = {}
-    for part in parts.values():
-        for item in part if isinstance(part, list) else [part]:
-            page = lay_out(item)
-            spans = [span for detect in detectors for span in detect(page.text)]
-            spans = without_not_covered(page.text, _without_label(page.text, spans))
-            found = _values_in(page, spans) | found
-    found = _name_parts(found) | found
+    for item in items:
+        page = lay_out(item)
+        spans = [span for detect in detectors for span in detect(page.text)]
+        spans = without_not_covered(page.text, _without_label(page.text, spans))
+        found = _values_in(page, spans) | found
+    return _name_parts(found) | found
+
+
+def _swapper(found: dict[str, str], standins: StandIns) -> Callable[[Piece], str]:
+    """Puts a stand-in for each of these values wherever it occurs."""
     if not found:
-        return body
+        return lambda piece: piece.text
     kinds = {value.casefold(): kind for value, kind in found.items()}
     longest_first = sorted(found, key=len, reverse=True)
     anywhere = re.compile(
@@ -157,4 +151,49 @@ def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Bo
         standins.links |= links_in(hidden)
         return hidden
 
-    return body | {key: walk(part, swap) for key, part in parts.items()}
+    return swap
+
+
+def _split(item: JsonValue) -> tuple[JsonValue, JsonValue]:
+    """A message without the model's own thinking, and the thinking."""
+    if not isinstance(item, dict) or THINKING not in item:
+        return item, None
+    rest: JsonValue = {key: value for key, value in item.items() if key != THINKING}
+    return rest, item[THINKING]
+
+
+def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Body:
+    """Hide every personal value in a request.
+
+    Args:
+        body: A chat completions request
+        detectors: Each finds the spans to hide in a text
+        standins: This conversation's stand-ins; new ones are added
+
+    Returns:
+        The request to send, with a stand-in for each value wherever it occurs
+
+    """
+    parts = {key: body[key] for key in HIDDEN_IN if key in body}
+    standins.avoid(json.dumps(parts, ensure_ascii=False))
+    lists = [part if isinstance(part, list) else [part] for part in parts.values()]
+    items = [item for part in lists for item in part]
+    found = _find_in([_split(item)[0] for item in items], detectors)
+    thought: dict[str, str] = {}
+
+    def hide(item: JsonValue) -> JsonValue:
+        rest, thinking = _split(item)
+        if thinking is not None:
+            # Reason: thinking is untidy, the finders take too much in it. From here on only,
+            # so a tool's answer is safe and what the person said before stays
+            thought.update(_find_in([thinking], detectors))
+        swap = _swapper(thought | found, standins)
+        hidden = walk(rest, swap)
+        if thinking is None or not isinstance(hidden, dict):
+            return hidden
+        return hidden | {THINKING: walk(thinking, swap)}
+
+    return body | {
+        key: [hide(item) for item in part] if isinstance(part, list) else hide(part)
+        for key, part in parts.items()
+    }
