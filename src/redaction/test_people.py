@@ -39,6 +39,16 @@ def test_a_name_and_an_address_are_found() -> None:
     assert actual == expected
 
 
+def test_the_end_of_a_sentence_is_not_part_of_an_address() -> None:
+    """With the full stop in it, a reply went to a mailbox that doesn't exist."""
+    # arrange
+    finder = PeopleFinder(_words, lambda _: _scores(["O", "S-private_email", "O"]))
+    # act
+    actual = finder.find("Write: niamh@post.example. Thanks")
+    # assert
+    assert actual == [Span(start=7, end=25, kind="email")]
+
+
 def test_a_broken_run_of_tags_still_hides_the_whole_name() -> None:
     """Leaving out the first word would send half a name."""
     # arrange: the model is unsure about the first word, and an end can't stand alone

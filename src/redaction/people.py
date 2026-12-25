@@ -188,6 +188,9 @@ class PeopleFinder:
                 start, end = tokens[first].start, tokens[last].end
                 start += len(text[start:end]) - len(text[start:end].lstrip())
                 kind = KINDS[label[2:]]
+                # Reason: the model takes the end of a sentence for part of an address
+                if kind != "secret":
+                    end = start + len(text[start:end].rstrip(" .,;:!?"))
                 margin = _margin(scores[first : last + 1], [label[2:]])
                 if is_believable(text, start, end, kind, margin):
                     spans.append(Span(start=start, end=end, kind=kind))

@@ -78,6 +78,8 @@ VALUE: Final = (
 NAMED: Final = near(NAMES, VALUE)
 WEAK_NAMED: Final = near(WEAK_NAMES, VALUE)
 YEAR: Final = re.compile(r"(?:19|20)\d{2}")
+# "terms 2026" after "policy". The number may still come on the next line
+WORD_AND_YEAR: Final = re.compile(r"[A-Za-z][a-z]+ (?:19|20)\d{2}(?:\n *|$)")
 
 LONG: Final = re.compile(
     rf"(?i)(?<![\w.@])(?<!\w-)(?:(?-i:[A-Z]{{1,5}})[ -]|[A-Z]{{1,5}}-)?{CHUNK}(?:{GAP}{CHUNK}){{0,8}}(?:-[A-Z]{{1,3}})?(?![\w@])"
@@ -140,6 +142,13 @@ def shapes(text: str) -> list[Span]:
     )
 
 
+def _without_year(found: re.Match[str]) -> tuple[int, int]:
+    """Where the value starts and ends, without a "terms 2026" in front."""
+    start, end = found.span("value")
+    year = WORD_AND_YEAR.match(found["value"])
+    return start + (year.end() if year else 0), end
+
+
 def named(text: str) -> list[Span]:
     """Anything with 4+ digits near an ID's name."""
     found_near = [(found, 4) for found in find_near(text, NAMED)] + [
@@ -148,14 +157,13 @@ def named(text: str) -> list[Span]:
         for found in find_near(text, WEAK_NAMED)
     ]
     return [
-        Span(start=found.start("value"), end=found.end("value"), kind="account")
+        Span(start=start, end=end, kind="account")
         for found, digits in found_near
-        if checks.count_digits(found["value"]) >= digits
-        and not DATE_OR_TIME.fullmatch(found["value"])
-        and not CALM_AFTER.match(text, found.end("value"))
-        and not (
-            found.start("value") == found.start() and YEAR.fullmatch(found["value"])
-        )
+        for start, end in [_without_year(found)]
+        if checks.count_digits(text[start:end]) >= digits
+        and not DATE_OR_TIME.fullmatch(text, start, end)
+        and not CALM_AFTER.match(text, end)
+        and not (start == found.start() and YEAR.fullmatch(text, start, end))
     ]
 
 
