@@ -26,6 +26,7 @@ class Config(BaseModel):  # noqa: D101
     provider_model: str
     provider_key_file: Path
     provider_timeout_s: int
+    in_home: bool = False
     people_model: Path
     people_model_threads: int
     max_message_tokens: int

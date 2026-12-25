@@ -68,9 +68,12 @@ evals -> ci: any regression fails the build
 ```
 
 > two model families, each a small local model with its big hosted sibling; a new maker's family takes a slot by beating it (system ADR §18) <br>
-> attempts stay in the home · unredacted calls only when the owner opts in (system ADR §6)
+> attempts stay in the home · unredacted calls to an online model only when the owner opts in (system ADR §6) <br>
+> `in_home: true` in cfg.yml says that the model runs in the home: it gets every request as it is, whole and with the real values. Without it everything is redacted, whatever the address
 
 ## What the redactor promises
+
+For every request to a model that isn't in the home, also in the middle of a chat that began there.
 
 | What | Promise |
 |---|---|

@@ -1,3 +1,4 @@
+# in_home: true only if this very model runs in the home: it gets every request as it is. Left out, everything personal is hidden
 # max_message_tokens: how much of one tool result or user message is checked and sent. 5,000 take about 6 s, the most we accept is 10
 local:
   log_level: DEBUG

@@ -40,8 +40,11 @@ def create_app(
     model: str,
     detectors: Sequence[Detector],
     shorten: Shortener,
+    in_home: bool = False,
 ) -> FastAPI:
     """Put the server together."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.include_router(ChatController(provider, model, detectors, shorten).router)
+    app.include_router(
+        ChatController(provider, model, detectors, shorten, in_home).router
+    )
     return app
