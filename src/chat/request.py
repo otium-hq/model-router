@@ -80,6 +80,11 @@ def _whole_characters(body: Body) -> Body:
     )
 
 
+def as_it_is(body: Body, model: str) -> Body:
+    """The request for a model in the home: real values, pictures and all."""
+    return _whole_characters(body) | {"model": model}
+
+
 def _readable(body: Body) -> str:
     texts: list[str] = []
 

@@ -15,7 +15,7 @@ from fastapi import APIRouter, Header, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from src.chat.reply import ChoiceStream, Completion, restore_choice
-from src.chat.request import Outgoing, prepare
+from src.chat.request import Outgoing, as_it_is, prepare
 from src.redaction.shorten import Shortener
 from src.redaction.conceal import Body, Detector
 
@@ -54,7 +54,7 @@ def _events(lines: Iterable[str], outgoing: Outgoing) -> Iterator[str]:
 
 
 class ChatController:
-    """Hides, sends, and puts back. Nothing about a chat is stored."""
+    """Hides, sends, and puts back, unless the model is in the home. Nothing about a chat is stored."""
 
     def __init__(
         self,
@@ -62,6 +62,7 @@ class ChatController:
         model: str,
         detectors: Sequence[Detector],
         shorten: Shortener,
+        in_home: bool = False,
     ) -> None:
         """Set up the routes.
 
@@ -70,12 +71,14 @@ class ChatController:
             model: The provider's name for the model
             detectors: Each finds the spans to hide in a text
             shorten: Leaves out the end of a very long message
+            in_home: The model runs in the home, so nothing has to be hidden from it
 
         """
         self._provider = provider
         self._model = model
         self._detectors = detectors
         self._shorten = shorten
+        self._in_home = in_home
         # Reason: a restart gives new made-up names, and every request brings the whole chat anyway
         self._secret = secrets.token_bytes(32)
         self.router = APIRouter()
@@ -115,10 +118,12 @@ class ChatController:
     def _answer(
         self, provider: httpx.Client, body: Body, session_id: Optional[str]
     ) -> Response:
-        outgoing = prepare(
-            body, self._model, self._detectors, self._shorten, self._seed(session_id)
-        )
-        request = provider.build_request("POST", "chat/completions", json=outgoing.body)
+        outgoing = None
+        if not self._in_home:
+            seed = self._seed(session_id)
+            outgoing = prepare(body, self._model, self._detectors, self._shorten, seed)
+        sent = outgoing.body if outgoing else as_it_is(body, self._model)
+        request = provider.build_request("POST", "chat/completions", json=sent)
         answer = provider.send(request, stream=True)
         if answer.is_error:
             answer.read()
@@ -133,16 +138,23 @@ class ChatController:
             )
         answer.read()
         answer.close()
+        if outgoing is None:
+            return Response(answer.content, media_type="application/json")
         reply = Completion.model_validate_json(answer.content)
         reply.choices = [restore_choice(choice, outgoing) for choice in reply.choices]
         return Response(
             reply.model_dump_json(exclude_unset=True), media_type="application/json"
         )
 
-    def _stream(self, answer: httpx.Response, outgoing: Outgoing) -> Iterator[str]:
+    def _stream(
+        self, answer: httpx.Response, outgoing: Optional[Outgoing]
+    ) -> Iterator[str | bytes]:
         try:
             with closing(answer):
-                yield from _events(answer.iter_lines(), outgoing)
+                if outgoing is None:
+                    yield from answer.iter_bytes()
+                else:
+                    yield from _events(answer.iter_lines(), outgoing)
         except Exception as error:
             _note(error)
             yield f'{DATA} {{"error": {{"message": "the reply broke off"}}}}\n\n'
