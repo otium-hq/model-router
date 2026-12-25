@@ -7,9 +7,9 @@ from typing import Final, Optional
 
 from pydantic import JsonValue
 
-from src.redaction.links import links_in
 from src.redaction.not_covered import without_not_covered
 from src.redaction.standins import StandIns
+from src.redaction.swap import SHORT_NAME, swapper
 from src.redaction.text import Span
 from src.redaction.walk import Piece, walk
 
@@ -21,9 +21,8 @@ NO_LABEL: Final = frozenset({"value", "val", "text", "content", "data", "answer"
 # Agents send the model's own thinking and tool calls back
 THINKING: Final = "reasoning_content"
 CALLS: Final = "tool_calls"
+OWN_WORDS: Final = frozenset({THINKING, CALLS})
 HIDDEN_IN: Final = ("tools", "response_format", "messages")
-# Up to this long, a name can be a normal word in small letters
-SHORT_NAME: Final = 5
 
 LABEL_WORD: Final = re.compile(r"[A-Za-z]{3,}[ :]+")
 
@@ -111,13 +110,6 @@ def _name_parts(found: dict[str, str]) -> dict[str, str]:
     }
 
 
-def _spellings(value: str, kind: str) -> str:
-    """Any case, but "Will" isn't "will"."""
-    if kind == "person" and len(value) <= SHORT_NAME:
-        return rf"{re.escape(value)}|{re.escape(value.upper())}"
-    return rf"(?i:{re.escape(value)})"
-
-
 def _find_in(
     items: Sequence[JsonValue], detectors: Sequence[Detector]
 ) -> dict[str, str]:
@@ -129,30 +121,6 @@ def _find_in(
         spans = without_not_covered(page.text, _without_label(page.text, spans))
         found = _values_in(page, spans) | found
     return _name_parts(found) | found
-
-
-def _swapper(found: dict[str, str], standins: StandIns) -> Callable[[Piece], str]:
-    """Puts a stand-in for each of these values wherever it occurs."""
-    if not found:
-        return lambda piece: piece.text
-    kinds = {value.casefold(): kind for value, kind in found.items()}
-    longest_first = sorted(found, key=len, reverse=True)
-    anywhere = re.compile(
-        "|".join(
-            rf"(?<!\w)(?:{_spellings(value, found[value])})(?!\w)"
-            for value in longest_first
-        )
-    )
-
-    def swap(piece: Piece) -> str:
-        hidden = anywhere.sub(
-            lambda value: standins.hide(value[0], kinds[value[0].casefold()]),
-            piece.text,
-        )
-        standins.links |= links_in(hidden)
-        return hidden
-
-    return swap
 
 
 def _without(item: JsonValue, *keys: str) -> JsonValue:
@@ -178,16 +146,28 @@ def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Bo
     lists = [part if isinstance(part, list) else [part] for part in parts.values()]
     items = [item for part in lists for item in part]
     found = _find_in([_without(i, THINKING, CALLS) for i in items], detectors)
-    own: dict[str, str] = {}
+    names: dict[str, str] = {}
+    codes: dict[str, str] = {}
 
     def hide(item: JsonValue) -> JsonValue:
+        if not isinstance(item, dict) or not item.keys() & OWN_WORDS:
+            return walk(item, swapper(names | found, standins))
         # Reason: in its thinking and searches, "mango salad" can look like a name. From here on
         # only, so a tool's answer is safe and what the person said before stays
-        if isinstance(item, dict) and THINKING in item:
-            own.update(_find_in([item[THINKING]], detectors))
-        if isinstance(item, dict) and CALLS in item:
-            own.update(_find_in([_without(item, THINKING)], detectors))
-        return walk(item, _swapper(own | found, standins))
+        own = _find_in([item.get(THINKING), _without(item, THINKING)], detectors)
+        names.update({k: v for k, v in own.items() if v == "person"})
+        codes.update({k: v for k, v in own.items() if v != "person"})
+        # Reason: a made-up number in its notes ended up in a payment. A code can't pass for one
+        coded = swapper(codes | names | found, standins, codes.keys() - found.keys())
+        own_words = {key: value for key, value in item.items() if key in OWN_WORDS}
+        hidden = [
+            walk(_without(item, THINKING, CALLS), swapper(names | found, standins)),
+            walk(own_words, coded),
+        ]
+        texts = {
+            k: v for part in hidden if isinstance(part, dict) for k, v in part.items()
+        }
+        return {key: texts[key] for key in item}
 
     return body | {
         key: [hide(item) for item in part] if isinstance(part, list) else hide(part)

@@ -167,5 +167,6 @@ Only new text costs time: the next turn after a long one takes 0.5 s. The limit 
 > long pages: made-up lines put into eight 8,000-character pages (man pages, readmes, code, a lock file, a licence); the same lines alone missed 1 of 28 names and 0 of 4 addresses. The lines have nothing to do with the text around them, so real mail may do better or worse <br>
 > 5,000 tokens of a tool result or user message are checked and sent, a note says what was left out. A tool's text keeps its beginning, a person's keeps its beginning and its last 500 tokens <br>
 > OpenClaw sends a whole chat branch as one user message to be summed up, so a long branch's summary misses the middle <br>
+> a number, date or address found only in the model's own thinking or tool calls becomes a code there, like `ACCOUNT_1`. A made-up number could be calculated or paid with, a code can't. A name found there is hidden from that message on <br>
 > harmless things hidden: 1 of 37 in batch 9, and 2 of 41, 3 of 44 and 1 of 37 in the rerun of 7, 8 and 9; the model sees a made-up value there <br>
 > harmless talk about passwords, written by the redactor's author: a plain word hidden in 6 of 45 made-up sentences, like "yesterday" in "my password expired yesterday", and in 2 of 26 lines from real docs

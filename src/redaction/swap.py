@@ -1,0 +1,54 @@
+"""Puts stand-ins in the place of found values."""
+
+import re
+from collections.abc import Callable, Set as AbstractSet
+from typing import Final
+
+from src.redaction.links import links_in
+from src.redaction.standins import StandIns
+from src.redaction.walk import Piece
+
+# Up to this long, a name can be a normal word in small letters
+SHORT_NAME: Final = 5
+
+
+def _spellings(value: str, kind: str) -> str:
+    """Any case, but "Will" isn't "will"."""
+    if kind == "person" and len(value) <= SHORT_NAME:
+        return rf"{re.escape(value)}|{re.escape(value.upper())}"
+    return rf"(?i:{re.escape(value)})"
+
+
+def swapper(
+    found: dict[str, str], standins: StandIns, codes: AbstractSet[str] = frozenset()
+) -> Callable[[Piece], str]:
+    """Puts a stand-in for each of these values wherever it occurs.
+
+    Args:
+        found: The values to hide, and their kinds
+        standins: This conversation's stand-ins; new ones are added
+        codes: Which of them become ACCOUNT_1 instead of something that looks real
+
+    """
+    if not found:
+        return lambda piece: piece.text
+    kinds = {value.casefold(): kind for value, kind in found.items()}
+    coded = {value.casefold() for value in codes}
+    longest_first = sorted(found, key=len, reverse=True)
+    anywhere = re.compile(
+        "|".join(
+            rf"(?<!\w)(?:{_spellings(value, found[value])})(?!\w)"
+            for value in longest_first
+        )
+    )
+
+    def hide(value: str) -> str:
+        key = value.casefold()
+        return standins.hide(value, kinds[key], coded=key in coded)
+
+    def swap(piece: Piece) -> str:
+        hidden = anywhere.sub(lambda value: hide(value[0]), piece.text)
+        standins.links |= links_in(hidden)
+        return hidden
+
+    return swap
