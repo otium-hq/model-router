@@ -67,8 +67,15 @@ class StandIns:
         self.values = {k: v for k, v in self.values.items() if self._is_new(k)}
         self.names = {k: v for k, v in self.names.items() if self._is_new(k)}
 
-    def hide(self, value: str, kind: str) -> str:
-        """Return the stand-in for a value, always the same one in a conversation."""
+    def hide(self, value: str, kind: str, coded: bool = False) -> str:
+        """Return the stand-in for a value, always the same one in a conversation.
+
+        Args:
+            value: What to hide
+            kind: What it is
+            coded: Whether it becomes ACCOUNT_1, which nobody takes for a real number
+
+        """
         self.kinds.add(kind)
         if kind == "person":
             return NAME_WORD.sub(self._name, value)
@@ -76,7 +83,7 @@ class StandIns:
             if real == value:
                 return stand_in
         self._reseed(value)
-        stand_in = self._draw(value, kind)
+        stand_in = self._code(kind) if coded else self._draw(value, kind)
         self.values[stand_in] = value
         return stand_in
 
@@ -87,12 +94,15 @@ class StandIns:
     def _is_new(self, stand_in: str) -> bool:
         return stand_in.casefold() not in self._text
 
+    def _code(self, kind: str) -> str:
+        self._codes += 1
+        return f"{kind.upper()}_{self._codes}"
+
     def _draw(self, value: str, kind: str) -> str:
         size = checks.count_digits(value) + checks.count_letters(value)
         smallest = MIN_ACCOUNT if kind in ("account", "number") else MIN_LOOKALIKE
         if kind not in LOOKALIKES or size < smallest:
-            self._codes += 1
-            return f"{kind.upper()}_{self._codes}"
+            return self._code(kind)
         while True:
             stand_in = self._lookalike(value, kind)
             if (
