@@ -30,6 +30,7 @@ class Config(BaseModel):  # noqa: D101
     people_model: Path
     people_model_threads: int
     max_message_tokens: int
+    public_prompts: list[Path] = []
 
 
 class _ConfigMap(BaseModel):

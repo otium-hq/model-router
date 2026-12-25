@@ -10,6 +10,7 @@ from src.chat.chat_controller import ChatController
 from src.config import Config
 from src.redaction.conceal import Detector
 from src.redaction.people import PeopleFinder
+from src.redaction.public import read_lines, without_public
 from src.redaction.rules import find
 from src.redaction.shorten import Shortener
 
@@ -17,7 +18,8 @@ from src.redaction.shorten import Shortener
 def load_detectors(config: Config) -> tuple[list[Detector], Shortener]:
     """Rules for everything with a format, the model for names and addresses."""
     people = PeopleFinder.load(config.people_model, config.people_model_threads)
-    detectors = [find, people.find]
+    ours = read_lines(config.public_prompts)
+    detectors = [without_public(detect, ours) for detect in (find, people.find)]
     return detectors, Shortener(people.tokenize, detectors, config.max_message_tokens)
 
 
