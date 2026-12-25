@@ -13,7 +13,7 @@ from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict
 from tokenizers import Tokenizer
 
-from src.redaction.evidence import AFTER_CUE, CUE, LEANS, is_believable
+from src.redaction.evidence import AFTER_CUE, CUE, LEANS, is_believable, values_at
 from src.redaction.text import Span
 
 # The model's own order: O, then begin, inside, end and single for each
@@ -185,13 +185,13 @@ class PeopleFinder:
             if label[0] in "BS":
                 first = last
             if label[0] in "ES" and label[2:] in KINDS:
-                start, end = tokens[first].start, tokens[last].end
-                start += len(text[start:end]) - len(text[start:end].lstrip())
                 kind = KINDS[label[2:]]
-                # Reason: the model takes the end of a sentence for part of an address
-                if kind != "secret":
-                    end = start + len(text[start:end].rstrip(" .,;:!?"))
                 margin = _margin(scores[first : last + 1], [label[2:]])
-                if is_believable(text, start, end, kind, margin):
-                    spans.append(Span(start=start, end=end, kind=kind))
+                spans += [
+                    Span(start=start, end=end, kind=kind)
+                    for start, end in values_at(
+                        text, tokens[first].start, tokens[last].end, kind
+                    )
+                    if is_believable(text, start, end, kind, margin)
+                ]
         return spans + _after_cues(text, _margin_at(tokens, scores, ["private_person"]))
