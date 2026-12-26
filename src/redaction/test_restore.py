@@ -27,6 +27,7 @@ def standins() -> StandIns:
         "SECRET_1": "837",  # nosec B105
         "Vu7A37XNbJ9": "pa$s`w0rd!x",
         "_8Nsv981Q6t227gi!": "$orL4tx6x0ui7Bf9%",
+        "ab12cd34!$%&ef567gh8": "qr98st76#*@!uv543wx2",
         "qux224:08CYOly2VAUr-_AJcJ-7YLbgTiZkr3": "sha256:47DEQpj8HBSa-_TImW-5JCeuQeRkm5",
     }
     made.names = {"Maren": "Niamh", "Halloway": "O'Brien"}
@@ -44,6 +45,7 @@ def standins() -> StandIns:
         ),
         ('to "436 555-0153"', 'to "85 123 4567"'),
         ("card 4291-4177-7631-7066", "card 4111 1111 1111 1111"),
+        ("It's ab12cd34!$%&ef567gh8.", "It's qr98st76#*@!uv543wx2."),
         ("It's _8Nsv981Q6t227gi!", "It's $orL4tx6x0ui7Bf9%"),
         (
             '"revision":"qux224:08CYOly2VAUr-_AJcJ-7YLbgTiZkr3"',
