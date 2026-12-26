@@ -66,6 +66,37 @@ def test_broken_arguments_are_a_stopped_call(
     assert "tool_calls" not in answer
 
 
+@pytest.mark.parametrize("stream", [True, False])
+def test_a_made_up_code_in_the_thinking_stops_nothing(
+    agent: TestClient, provider: Provider, stream: bool
+) -> None:
+    """It was about to send the right mail. The code goes, or it could stand for a real address later."""
+    # arrange
+    provider.think = "ADDRESS_11 or {email}? The mail address."
+    provider.arguments = '{"to": "{email}"}'
+    # act
+    _, answer = ask(agent, stream=stream)
+    # assert
+    assert "I stopped here" not in answer
+    assert "ADDRESS_11" not in answer
+    assert "tool_calls" in answer
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_a_made_up_code_in_a_call_still_stops_it(
+    agent: TestClient, provider: Provider, stream: bool
+) -> None:
+    """No taxi to ADDRESS_11."""
+    # arrange
+    provider.think = "So ADDRESS_11."
+    provider.arguments = '{"to": "ADDRESS_11"}'
+    # act
+    _, answer = ask(agent, stream=stream)
+    # assert
+    assert "I stopped here" in answer
+    assert "tool_calls" not in answer
+
+
 def test_half_an_emoji_in_a_tool_result_is_fine(
     agent: TestClient, provider: Provider
 ) -> None:
