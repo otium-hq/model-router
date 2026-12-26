@@ -26,6 +26,8 @@ def standins() -> StandIns:
         "DE60 5774 1487 7522 5023 91": "DE89 3704 0044 0532 0130 00",
         "SECRET_1": "837",  # nosec B105
         "Vu7A37XNbJ9": "pa$s`w0rd!x",
+        "_8Nsv981Q6t227gi!": "$orL4tx6x0ui7Bf9%",
+        "qux224:08CYOly2VAUr-_AJcJ-7YLbgTiZkr3": "sha256:47DEQpj8HBSa-_TImW-5JCeuQeRkm5",
     }
     made.names = {"Maren": "Niamh", "Halloway": "O'Brien"}
     return made
@@ -42,6 +44,11 @@ def standins() -> StandIns:
         ),
         ('to "436 555-0153"', 'to "85 123 4567"'),
         ("card 4291-4177-7631-7066", "card 4111 1111 1111 1111"),
+        ("It's _8Nsv981Q6t227gi!", "It's $orL4tx6x0ui7Bf9%"),
+        (
+            '"revision":"qux224:08CYOly2VAUr-_AJcJ-7YLbgTiZkr3"',
+            '"revision":"sha256:47DEQpj8HBSa-_TImW-5JCeuQeRkm5"',
+        ),
         ("card 4291417776317066", "card 4111 1111 1111 1111"),
         ("to DE60577414877522502391", "to DE89 3704 0044 0532 0130 00"),
         ("to de60-5774-1487-7522-5023-91", "to DE89 3704 0044 0532 0130 00"),
