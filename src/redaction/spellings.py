@@ -29,7 +29,7 @@ def pattern(stand_in: str) -> str:
             for signs in (stand_in[:first], stand_in[last + 1 :])
         )
         after = r"(?!\w)" if count_letters(stand_in) else r"(?!\d)"
-        return rf"{start}(?i:{core}){end}{after}"
+        return rf"(?i:{re.escape(stand_in)}|{start}{core}{end}){after}"
     # Reason: lh7lro for LH7LRO; the real value is right in any case
     return rf"(?i:{re.escape(stand_in)})(?!\w)"
 
