@@ -54,6 +54,7 @@ def test_the_end_of_a_sentence_is_not_part_of_an_address() -> None:
     [
         ("You're OTIUM", "private_person", ["OTIUM"]),
         ("You\u2019re", "private_person", []),
+        ("OpenClaw", "private_person", []),
         ("O'Brien-Katz", "private_person", ["O'Brien-Katz"]),
         ("to ida@post.example about invoice 5521", "private_email", ["ida@post.example"]),
         ("Bram bram@post.example", "private_email", ["Bram bram@post.example"]),

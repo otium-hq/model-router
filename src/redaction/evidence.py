@@ -53,7 +53,7 @@ BRANDS: Final = frozenset(
     """amex|american express|visa|mastercard|maestro|discover|diners|diners club|jcb|unionpay|girocard|paypal|venmo|zelle|cash app
     |klarna|stripe|square|wise|revolut|monzo|n26|sparkasse|commerzbank|deutsche bank|santander|bbva|barclays|hsbc|lloyds|natwest
     |citi|citibank|wells fargo|bank of america|capital one|amazon|ebay|etsy|walmart|target|costco|kroger|tesco|aldi|lidl|ikea|rewe|edeka
-    |carrefour|mercadona|starbucks|netflix|spotify|google|apple|github|gitlab|microsoft""".replace(
+    |carrefour|mercadona|starbucks|netflix|spotify|google|apple|github|gitlab|microsoft|openclaw""".replace(
         "\n    ", ""
     ).split(
         "|"
