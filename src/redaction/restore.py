@@ -2,23 +2,19 @@
 
 import re
 from collections.abc import Iterator
-from functools import lru_cache
 from typing import Final
 
-from src.redaction.checks import count_digits, count_letters
+from src.redaction.checks import count_digits
 from src.redaction.last_four import last_four
 from src.redaction.links import LINK, trimmed
 from src.redaction.phones import with_local_phones
 from src.redaction.shell import Fill, fill_command, without_overlaps
+from src.redaction.spellings import CODE, bare, pattern, spelled_like
 from src.redaction.standins import StandIns
 from src.redaction.walk import Piece, walk_packed
 
-CODE: Final = re.compile(
-    r"(?<![A-Za-z0-9])(?:PERSON|ADDRESS|EMAIL|PHONE|CARD|ACCOUNT|NUMBER|GOVERNMENT_ID|SECRET)_\d+(?![A-Za-z0-9])"
-)
 UNKNOWN: Final = "[unknown]"
 SHELL_FIELDS: Final = frozenset({"command", "cmd"})
-MIN_SPACED_DIGITS: Final = 7
 MIN_ANYWHERE: Final = 7
 # So many can't be next to each other by accident
 SURE_DIGITS: Final = 9
@@ -26,36 +22,6 @@ SURE_DIGITS: Final = 9
 
 class UnrestorableError(Exception):
     """A stand-in is left with no real value. The action must stop, not run with it."""
-
-
-def _pattern(stand_in: str) -> str:
-    """The stand-in as models bend it: 555-0153 for 555 0153, Secret 1 for SECRET_1."""
-    if CODE.fullmatch(stand_in):
-        return r"(?i:" + r"(?:\\?[_ ])".join(stand_in.split("_")) + ")(?![A-Za-z0-9])"
-    if "@" in stand_in:
-        return rf"(?i:{re.escape(stand_in)})(?![\w-])"
-    if count_digits(stand_in) >= MIN_SPACED_DIGITS:
-        # Reason: an IBAN goes into a form without its spaces
-        signs = r"[ ().-]{0,3}".join(filter(str.isalnum, stand_in))
-        start = rf"\{stand_in[0]}?" if stand_in[0] in "+(" else ""
-        end = r"(?!\w)" if count_letters(stand_in) else r"(?!\d)"
-        return rf"{start}(?i:{signs}){end}"
-    # Reason: lh7lro for LH7LRO; the real value is right in any case
-    return rf"(?i:{re.escape(stand_in)})(?!\w)"
-
-
-@lru_cache(maxsize=65_536)
-def _bare(stand_in: str) -> str:
-    """Only letters and digits, which no bent spelling changes."""
-    return "".join(filter(str.isalnum, stand_in.casefold()))
-
-
-def _spelled_like(stand_in: str, real: str) -> str:
-    if stand_in.islower():
-        return real.lower()
-    if stand_in.isupper():
-        return real.upper()
-    return real.capitalize() if real.islower() or real.isupper() else real
 
 
 def _names(text: str, standins: StandIns) -> Iterator[Fill]:
@@ -71,19 +37,20 @@ def _names(text: str, standins: StandIns) -> Iterator[Fill]:
     any_name = "|".join(map(re.escape, real_names))
     for found in re.finditer(rf"(?i)(?<![^\W_])(?:{any_name})(?=s?(?![^\W_]))", text):
         if not any(start <= found.start() < end for start, end in skipped):
-            real = _spelled_like(found[0], real_names[found[0].lower()])
+            real = spelled_like(found[0], real_names[found[0].lower()])
             yield Fill(start=found.start(), end=found.end(), value=real)
 
 
 def _find(text: str, standins: StandIns) -> list[Fill]:
     """Every stand-in in a text, and what goes there."""
     # Reason: a contact list has 1000 stand-ins, and building a pattern for each at every chunk takes minutes
-    bare = "".join(filter(str.isalnum, text.casefold()))
+    # Reason: not bare(), its cache would keep whole answers
+    in_text = "".join(filter(str.isalnum, text.casefold()))
     fills = [
         Fill(start=found.start(), end=found.end(), value=real)
         for stand_in, real in with_local_phones(standins.values).items()
-        if _bare(stand_in) in bare
-        for found in re.finditer(rf"(?<!\w){_pattern(stand_in)}", text)
+        if bare(stand_in) in in_text
+        for found in re.finditer(rf"(?<!\w){pattern(stand_in)}", text)
     ]
     fills += last_four(text, standins.values)
     fills += _names(text, standins)
@@ -108,11 +75,11 @@ def _check_none_left(text: str, standins: StandIns) -> None:
         )
     ]
     left += [found[0] for found in CODE.finditer(text)]
-    bare = "".join(filter(str.isalnum, low))
+    in_text = "".join(filter(str.isalnum, low))
     left += [
         stand_in
         for stand_in in with_local_phones(standins.values)
-        if count_digits(stand_in) >= SURE_DIGITS and _bare(stand_in) in bare
+        if count_digits(stand_in) >= SURE_DIGITS and bare(stand_in) in in_text
     ]
     if left:
         raise UnrestorableError(f"{len(left)} stand-ins have no real value here")
