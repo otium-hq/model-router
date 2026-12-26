@@ -19,7 +19,7 @@ THINKING: Final = ("reasoning", "reasoning_content")
 TEXT_FIELDS: Final = (*THINKING, "refusal", "content")
 STOPS: Final = (UnrestorableError, UnsafeSpotError, UnseenValueError)
 STOPPED: Final = (
-    "\n\n[I stopped here: the next step used a personal detail that doesn't match a real one. Nothing was done. Please ask again.]"
+    "\n\n[I stopped here: the next step used a personal detail that doesn't match a real one. That step wasn't done, but earlier ones may be. Please check before you ask again.]"
 )
 
 

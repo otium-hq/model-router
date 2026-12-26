@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.redaction.evidence import values_at
+from src.redaction.evidence import is_believable, values_at
 
 
 @pytest.mark.parametrize(
@@ -34,3 +34,27 @@ def test_a_file_path_is_no_address(
     ]
     # assert
     assert [value for value in actual if any(map(str.isalpha, value))] == hidden
+
+
+@pytest.mark.parametrize(
+    ("text", "hidden"),
+    [
+        ("5521 (89 \u2212 15 = 74", []),
+        ("345 - 34.50 = 310.50", []),
+        ("3 \u00d7 20 + 1,200.00 = 1,260.00", []),
+        ("88372019 (89 \u2212 15 = 74", ["88372019"]),
+        ("89 \u2212 15 = 74 from 88372019", ["from 88372019"]),
+        ("4410-7723", ["4410-7723"]),
+        ("DE89 3704 0044 0532 0130 00", ["DE89 3704 0044 0532 0130 00"]),
+    ],
+)
+def test_a_sum_is_no_account(text: str, hidden: list[str]) -> None:
+    """The model read its own "89 - 15 = 74 €" back with other amounts in it."""
+    # act
+    actual = [
+        text[start:end]
+        for start, end in values_at(text, 0, len(text), "account")
+        if is_believable(text, start, end, "account", 1.0)
+    ]
+    # assert
+    assert actual == hidden

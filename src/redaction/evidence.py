@@ -74,7 +74,11 @@ SIZE: Final = re.compile(
 CONTRACTION: Final = re.compile(
     r"(?i)\s*(?:i|you|he|she|it|we|they|that|there|here|who|what|where|let)['\u2019](?:m|re|s|ve|ll|d)(?!\w)"
 )
-UNQUOTED: Final = re.compile(r"[^\"'`\u2018\u2019\u201a\u201c\u201d\u201e]+")
+AMOUNT: Final = r"\d{1,5}(?:[.,]\d+)*"
+SUM: Final = rf" ?\(?(?<!\d){AMOUNT}(?: [-+\u2212\u2013\u00d7*/] {AMOUNT})+ = {AMOUNT}"
+UNQUOTED: Final = re.compile(
+    rf"{SUM}|(?P<value>(?:(?!{SUM})[^\"'`\u2018\u2019\u201a\u201c\u201d\u201e])+)"
+)
 PATH: Final = re.compile(r"(?<![\w/.~])(?:~|\.{1,2})?(?:/[\w.@+-]+)+/?")
 # Reason: "/scans/Elm Road.pdf" goes on after the space, so only a path with a clear end counts
 PATH_END: Final = re.compile(r"/$|\.[a-z]\w*$")
@@ -139,7 +143,7 @@ def values_at(text: str, start: int, end: int, kind: str) -> list[tuple[int, int
     parts = [(start, end)]
     if kind == "account":
         # Reason: '5521" or "5522' are two numbers, and nobody finds them again as one
-        parts = [match.span() for match in UNQUOTED.finditer(text, start, end)]
+        parts = [m.span() for m in UNQUOTED.finditer(text, start, end) if m["value"]]
     if kind == "email" and _is_plain(EMAIL.sub("", text[start:end])):
         parts = [match.span() for match in EMAIL.finditer(text, start, end)] or parts
     if kind == "person" and (short := CONTRACTION.match(text, start, end)):
