@@ -16,6 +16,7 @@ from src.redaction.walk import Piece, walk_packed
 CODE: Final = re.compile(
     r"(?<![A-Za-z0-9])(?:PERSON|ADDRESS|EMAIL|PHONE|CARD|ACCOUNT|NUMBER|GOVERNMENT_ID|SECRET)_\d+(?![A-Za-z0-9])"
 )
+UNKNOWN: Final = "[unknown]"
 SHELL_FIELDS: Final = frozenset({"command", "cmd"})
 MIN_SPACED_DIGITS: Final = 7
 MIN_ANYWHERE: Final = 7
@@ -126,14 +127,16 @@ def _fill_text(text: str, fills: list[Fill]) -> str:
     return "".join(parts) + text[done:]
 
 
-def restore_text(text: str, standins: StandIns) -> str:
-    """Put real values into a finished reply.
+def restore_text(text: str, standins: StandIns, is_thinking: bool = False) -> str:
+    """Put real values into a finished reply. In thinking, a made-up code only goes.
 
     Raises:
         UnrestorableError: If a stand-in would be left in it
 
     """
     restored = _fill_text(text, _find(text, standins))
+    if is_thinking:  # Reason: left in, it could get a real value next turn
+        restored = CODE.sub(UNKNOWN, restored)
     _check_none_left(restored, standins)
     return restored
 
@@ -164,12 +167,13 @@ class StreamRestorer:
     Holds back the last few words, in case a stand-in isn't finished yet.
     """
 
-    def __init__(self, standins: StandIns) -> None:
+    def __init__(self, standins: StandIns, is_thinking: bool = False) -> None:
         """Take this conversation's stand-ins; they may not change while it's in use."""
         longest = max(map(len, (*standins.values, *standins.names)), default=0)
         # Reason: bent spellings are longer, like +1 (436) 555-0153
         self._held_back = 2 * longest + 24 if longest else 0
         self._standins = standins
+        self._is_thinking = is_thinking
         self._waiting = ""
 
     def feed(self, chunk: str) -> str:
@@ -188,9 +192,9 @@ class StreamRestorer:
             if fill.start < cut < fill.end:
                 cut = fill.start
         ready, self._waiting = self._waiting[:cut], self._waiting[cut:]
-        return restore_text(ready, self._standins) if ready else ""
+        return restore_text(ready, self._standins, self._is_thinking)
 
     def finish(self) -> str:
         """Return the rest. Raises like feed."""
         ready, self._waiting = self._waiting, ""
-        return restore_text(ready, self._standins)
+        return restore_text(ready, self._standins, self._is_thinking)

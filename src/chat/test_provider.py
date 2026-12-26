@@ -22,6 +22,7 @@ class Provider:
         """Start without a request."""
         self.raw = ""
         self.write = "{email}"
+        self.think = ""
         self.arguments: str | None = None
         self.status = 200
 
@@ -34,15 +35,18 @@ class Provider:
         user = next(m for m in reversed(body["messages"]) if m["role"] == "user")
         email = next((w for w in str(user["content"]).split() if "@" in w), "")
         text = self.write.replace("{email}", email)
+        thought = self.think.replace("{email}", email)
         call = (self.arguments or "").replace("{email}", email)
         if not body.get("stream"):
             message: dict[str, JsonValue] = {"role": "assistant", "content": text}
+            if thought:
+                message["reasoning_content"] = thought
             if call:
                 message["tool_calls"] = [_call(call)]
             return httpx.Response(
                 200, json={"id": "1", "choices": [{"index": 0, "message": message}]}
             )
-        return httpx.Response(200, content=b"".join(_chunks(text, call)))
+        return httpx.Response(200, content=b"".join(_chunks(thought, text, call)))
 
 
 def _call(arguments: str) -> JsonValue:
@@ -50,8 +54,11 @@ def _call(arguments: str) -> JsonValue:
     return {"id": "c1", "type": "function", "function": function}
 
 
-def _chunks(text: str, call: str) -> Iterator[bytes]:
+def _chunks(thought: str, text: str, call: str) -> Iterator[bytes]:
     deltas: list[JsonValue] = [{"role": "assistant", "content": ""}]
+    deltas += [
+        {"reasoning_content": thought[at : at + 3]} for at in range(0, len(thought), 3)
+    ]
     deltas += [{"content": text[at : at + 3]} for at in range(0, len(text), 3)]
     if call:
         deltas.append(

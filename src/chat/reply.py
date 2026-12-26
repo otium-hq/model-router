@@ -15,10 +15,11 @@ from src.redaction.restore import (
 from src.redaction.shell import UnsafeSpotError
 from src.redaction.walk import is_packed
 
-TEXT_FIELDS: Final = ("reasoning", "reasoning_content", "refusal", "content")
+THINKING: Final = ("reasoning", "reasoning_content")
+TEXT_FIELDS: Final = (*THINKING, "refusal", "content")
 STOPS: Final = (UnrestorableError, UnsafeSpotError, UnseenValueError)
 STOPPED: Final = (
-    "\n\n[I stopped here: the next step used a personal detail that doesn't match a real one. Nothing was done. Please ask again.]"
+    "\n\n[I stopped here: the next step used a personal detail that doesn't match a real one. That step wasn't done, but earlier ones may be. Please check before you ask again.]"
 )
 
 
@@ -89,7 +90,7 @@ def restore_choice(choice: Choice, outgoing: Outgoing) -> Choice:
     try:
         for field in TEXT_FIELDS:
             if (text := getattr(message, field)) is not None:
-                texts[field] = restore_text(text, outgoing.standins)
+                texts[field] = restore_text(text, outgoing.standins, field in THINKING)
         if message.tool_calls is not None:
             calls = _restore_calls(message.tool_calls, outgoing)
             return choice.model_copy(
@@ -111,7 +112,8 @@ class ChoiceStream:
         """Start at the first chunk."""
         self._outgoing = outgoing
         self._texts = {
-            field: StreamRestorer(outgoing.standins) for field in TEXT_FIELDS
+            field: StreamRestorer(outgoing.standins, field in THINKING)
+            for field in TEXT_FIELDS
         }
         self._calls: dict[int, ToolCall] = {}
         self._stopped = False
