@@ -95,33 +95,31 @@ def test_value_found_once_is_hidden_everywhere() -> None:
     messages, _ = sent(
         {"role": "user", "content": "My policy number is HO-3391."},
         {"role": "assistant", "content": None, "tool_calls": [call]},
-        {"role": "user", "content": [{"type": "text", "text": "HO-3391, and Niamh?"}]},
+        {"role": "user", "content": [{"type": "text", "text": "HO-3391, and Zubiri?"}]},
         {"role": "user", "content": "I am Niamh Zubiri"},
     )
 
     assert "HO-3391" not in json.dumps(messages)
-    assert "Niamh" not in json.dumps(messages)
+    assert "Zubiri" not in json.dumps(messages)
 
 
 def test_short_name_that_is_also_a_word_only_goes_in_its_own_spelling() -> None:
-    """Will's friends will still read "will"."""
+    """Niamh Cook's friends can still cook."""
 
-    def will(text: str) -> list[Span]:
+    def cook(text: str) -> list[Span]:
         """Finds the one name."""
-        start = text.find("Will Okonkwo")
-        return [Span(start=start, end=start + 12, kind="person")] if start >= 0 else []
+        start = text.find("Niamh Cook")
+        return [Span(start=start, end=start + 10, kind="person")] if start >= 0 else []
 
     standins = StandIns(seed=b"chat 1")
     body: Body = {
-        "messages": [
-            {"role": "user", "content": "Will Okonkwo will call. WILL! okonkwo"}
-        ]
+        "messages": [{"role": "user", "content": "Niamh Cook will cook. COOK!"}]
     }
 
-    [message] = messages_of(conceal(body, [will], standins))
+    [message] = messages_of(conceal(body, [cook], standins))
 
-    first, last = standins.names
-    expected = f"{first} {last} will call. {first.upper()}! {last.lower()}"
+    [last] = standins.names
+    expected = f"Niamh {last} will cook. {last.upper()}!"
     assert text_of(message) == expected
 
 

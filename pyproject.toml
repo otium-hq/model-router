@@ -49,9 +49,11 @@ checks = ["depcheck", "format", "lint", "typecheck", "security"]
 unit = "pytest -vv src/*"
 integration = "pytest -vv tests/*"
 cover = "pytest -vv --cov"
+# Reason: CI has no name model. Run it before homecloud pins a new version
+openclaw = "pytest -v src/evals/openclaw/check_requests.py"
 
 [tool.deptry]
-extend_exclude = [".*/test_.*\\.py"] # unit tests sit next to the code but use dev dependencies
+extend_exclude = [".*/test_.*\\.py", ".*/check_.*\\.py"] # unit tests sit next to the code but use dev dependencies
 
 [tool.coverage.run]
 omit = ["*/test_*.py", "tests/*"]
