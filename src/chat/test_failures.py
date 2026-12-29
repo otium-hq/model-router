@@ -54,9 +54,13 @@ def test_a_crash_leaves_no_chat_text_in_the_log(
 @pytest.mark.parametrize("stream", [True, False])
 @pytest.mark.parametrize("arguments", ['{"to": "a\\q"}', '{"to": "{email}'])
 def test_broken_arguments_are_a_stopped_call(
-    agent: TestClient, provider: Provider, arguments: str, stream: bool
+    agent: TestClient,
+    provider: Provider,
+    caplog: pytest.LogCaptureFixture,
+    arguments: str,
+    stream: bool,
 ) -> None:
-    """Models write broken JSON sometimes, and get cut off."""
+    """Models write broken JSON sometimes, and get cut off. The log says which check it was, and no value."""
     provider.arguments = arguments
 
     status, answer = ask(agent, stream=stream)
@@ -64,6 +68,8 @@ def test_broken_arguments_are_a_stopped_call(
     assert status == 200
     assert "I stopped here" in answer
     assert "tool_calls" not in answer
+    assert "UnrestorableError" in caplog.text
+    assert EMAIL not in caplog.text
 
 
 @pytest.mark.parametrize("stream", [True, False])

@@ -1,5 +1,6 @@
 """Puts the real values back into a provider's reply, whole or streamed."""
 
+import logging
 from typing import Final, Optional
 
 from pydantic import BaseModel, ConfigDict
@@ -14,6 +15,8 @@ from src.redaction.restore import (
 )
 from src.redaction.shell import UnsafeSpotError
 from src.redaction.walk import is_packed
+
+logger = logging.getLogger(__name__)
 
 THINKING: Final = ("reasoning", "reasoning_content")
 TEXT_FIELDS: Final = (*THINKING, "refusal", "content")
@@ -69,6 +72,11 @@ class Completion(BaseModel):
     choices: list[Choice] = []
 
 
+def _log(stop: Exception) -> None:
+    # Reason: only the check's name, because its message may quote what the model wrote
+    logger.warning("stopped an answer: %s", type(stop).__name__)
+
+
 def _restore_calls(calls: list[ToolCall], outgoing: Outgoing) -> list[ToolCall]:
     """Check each call as the model wrote it, then fill in the real values."""
     restored: list[ToolCall] = []
@@ -98,7 +106,8 @@ def restore_choice(choice: Choice, outgoing: Outgoing) -> Choice:
                     "message": message.model_copy(update=texts | {"tool_calls": calls})
                 }
             )
-    except STOPS:
+    except STOPS as stop:
+        _log(stop)
         content = (texts.get("content", "") + STOPPED).strip()
         stopped = Message(role=message.role, content=content)
         return Choice(index=choice.index, message=stopped, finish_reason="stop")
@@ -135,7 +144,8 @@ class ChoiceStream:
             if choice.finish_reason is None:
                 return [Choice(index=choice.index, delta=out)]
             self._finish(out)
-        except STOPS:
+        except STOPS as stop:
+            _log(stop)
             self._stopped = True
             stopped = Message(content=STOPPED)
             return [
