@@ -11,6 +11,7 @@ import yaml
 from pydantic import BaseModel
 
 from src.redaction import checks
+from src.redaction.first_names import NAME_WORD, TITLES, first_names
 from src.redaction.phones import made_up_phone
 from src.redaction.valid import is_iban, would_pass
 
@@ -18,7 +19,6 @@ from src.redaction.valid import is_iban, would_pass
 class _Words(BaseModel):
     """What names and mailboxes are made of."""
 
-    first: list[str]
     last_starts: list[str]
     last_ends: list[str]
     mailboxes: list[str]
@@ -30,10 +30,6 @@ WORDS: Final = _Words(
 # Reason: without l, I, O, 0, 1, a model copies it right
 SECRET_CHARS: Final = (
     "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # noqa: S105  # nosec B105
-)
-NAME_WORD: Final = re.compile(r"[^\W\d_]+(?:['\u2019.-][^\W\d_]{2,})*")
-TITLES: Final = frozenset(
-    "dr doctor mister mr mrs ms miss prof sir herr frau mme jr md iban bic swift ssn dob tel phone fax email".split()  # noqa: SIM905
 )
 # Reason: a fake 417 could be a normal number in a reply, but a coded account can't fill a number field
 MIN_LOOKALIKE: Final = 6
@@ -54,6 +50,7 @@ class StandIns:
         """
         self.values: dict[str, str] = {}
         self.names: dict[str, str] = {}
+        self.surnames: set[str] = set()  # never let through, wherever they stand
         self.kinds: set[str] = set()
         self.links: set[str] = set()  # sent to the model, stand-ins included
         self._seed = seed
@@ -149,17 +146,22 @@ class StandIns:
         return char
 
     def _name(self, word: re.Match[str]) -> str:
-        """One made-up word per real one, so "Niamh" stays the first word of "Niamh Zubiri"."""
+        """One made-up word per surname. "Niamh" stays in "Niamh Zubiri", but alone it only gets here if it's unclear."""
         real = word[0]
         # Reason: the "de" in "Ana de la Cruz" stays, but not all of "ana cruz"
         particle = word.start() > 0 and real.islower() and not word.string.islower()
-        if particle or len(real) < 2 or real.lower() in TITLES:
+        stays = (
+            word[0] != word.string
+            and real.casefold() not in self.surnames
+            and word.start() in first_names(word.string)
+        )
+        if stays or particle or len(real) < 2 or real.lower() in TITLES:
             return real
         known = next(
             (k for k, v in self.names.items() if v.casefold() == real.casefold()), None
         )
         self._reseed(real)
-        stand_in = known or self._new_name(first=word.start() == 0)
+        stand_in = known or self._new_name()
         # Reason: McDonald tells how to spell it, MCDONALD and mcdonald don't
         if known is None or not (real.isupper() or real.islower()):
             self.names[stand_in] = real
@@ -167,17 +169,16 @@ class StandIns:
             return stand_in.upper()
         return stand_in.lower() if real.islower() else stand_in
 
-    def _new_name(self, first: bool) -> str:
-        free = [name for name in WORDS.first if self._is_free(name)] if first else []
-        while not free:
+    def _new_name(self) -> str:
+        while True:
             made_up = self._rng.choice(WORDS.last_starts) + self._rng.choice(
                 WORDS.last_ends
             )
             if len(self.names) > len(WORDS.last_starts) * len(WORDS.last_ends) // 4:
                 made_up += self._rng.choice(WORDS.last_ends)
             # Reason: a long one is found inside "mhalloway" and in no normal word
-            free = [made_up] if len(made_up) > 6 and self._is_free(made_up) else []
-        return self._rng.choice(free)
+            if len(made_up) > 6 and self._is_free(made_up):
+                return made_up
 
     def _is_free(self, name: str) -> bool:
         return name not in self.names and self._is_new(name)

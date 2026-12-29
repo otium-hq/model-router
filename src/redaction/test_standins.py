@@ -70,14 +70,15 @@ def test_same_value_keeps_its_stand_in() -> None:
     )
 
 
-def test_first_name_alone_shares_its_stand_in_with_the_full_name() -> None:
-    """Then "email Niamh" finds Niamh's address, and two Niamhs stay two."""
+def test_surname_alone_shares_its_stand_in_with_the_full_name() -> None:
+    """Then "email Zubiri" finds Niamh Zubiri's address, and two Niamhs stay two."""
     standins = fresh()
 
     full = standins.hide("Niamh Zubiri", "person").split()
     other = standins.hide("Niamh O'Brien", "person").split()
 
-    assert standins.hide("Niamh", "person") == full[0] == other[0]
+    assert standins.hide("Zubiri", "person") == full[1]
+    assert full[0] == other[0] == "Niamh"
     assert full[1] != other[1]
 
 
@@ -111,9 +112,10 @@ def test_name_first_seen_in_capitals_is_later_known_in_its_own_spelling() -> Non
 
 def test_stand_in_is_nowhere_in_the_conversation() -> None:
     """Else restoring would change a real value."""
-    taken = WORDS.first[:-1]
+    made_up = [a + b for a in WORDS.last_starts for b in WORDS.last_ends]
+    *taken, free = [name for name in made_up if len(name) > 6]
 
-    assert fresh(text=" ".join(taken)).hide("Niamh", "person") == WORDS.first[-1]
+    assert fresh(text=" ".join(taken)).hide("Zubiri", "person") == free
 
 
 def test_new_text_with_a_stand_in_in_it_retires_that_stand_in() -> None:

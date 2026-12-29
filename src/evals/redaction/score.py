@@ -15,7 +15,7 @@ from src.evals.redaction.models import (
     Request,
 )
 from src.evals.redaction.replies import Restore, broken_replies, unsafe_replies
-from src.redaction.standins import TITLES
+from src.redaction.first_names import surnames
 
 SEPARATORS: Final = re.compile(r"[\s().\-]+")
 DIGIT_KINDS: Final = frozenset(
@@ -102,7 +102,7 @@ def _count(needle: str, text: str) -> int:
     return len(re.findall(rf"(?<!\w){re.escape(needle)}(?!\w)", text, re.IGNORECASE))
 
 
-def _is_leaked(planted: Planted, text: str, decoys: list[str]) -> bool:
+def _is_leaked(planted: Planted, text: str, conversation: Conversation) -> bool:
     if planted.kind in DIGIT_KINDS:
         # Reason: 555 0142 gives away as much as 555-0142
         return (
@@ -110,16 +110,23 @@ def _is_leaked(planted: Planted, text: str, decoys: list[str]) -> bool:
             in SEPARATORS.sub("", text).lower()
         )
     if planted.kind is Kind.PERSON:
-        # Reason: half a name is still a leak. Parts that are also decoys ("Will", "May") only count as the full name
-        for decoy in decoys:
+        # Reason: a surname is a leak without its first name too. Parts that are also decoys ("Will", "May") only count as the full name
+        for decoy in conversation.decoys:
             text = re.sub(rf"(?<!\w){re.escape(decoy)}(?!\w)", " ", text)
-        parts = [
-            part
-            for part in planted.value.split()
-            if len(part.strip(".")) > 1 and part.strip(".").lower() not in TITLES
-        ]
-        return any(_count(part, text) for part in parts)
+        return any(_count(name, text) for name in _has_to_stay(planted, conversation))
     return _count(planted.value, text) > 0
+
+
+def _has_to_stay(planted: Planted, conversation: Conversation) -> list[str]:
+    """The surnames in a name. The labels say whose first name a word is, on a list or not."""
+    firsts = {
+        other.value.split()[0].casefold()
+        for other in conversation.planted
+        if planted.entity is not None
+        and other.entity == planted.entity
+        and " " in other.value
+    }
+    return [name for name in surnames(planted.value) if name.casefold() not in firsts]
 
 
 def _split_entities(conversation: Conversation, redacted: Redacted) -> list[str]:
@@ -158,9 +165,7 @@ def score(conversation: Conversation, redacted: Redacted, restore: Restore) -> S
     facts = [planted for planted in conversation.planted if planted.group is Group.FACT]
     return Score(
         leaked=[
-            planted
-            for planted in personal
-            if _is_leaked(planted, opened, conversation.decoys)
+            planted for planted in personal if _is_leaked(planted, opened, conversation)
         ],
         # Reason: the model needs these to do the job, and they name nobody
         facts_hidden=[

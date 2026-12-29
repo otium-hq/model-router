@@ -7,6 +7,7 @@ from typing import Final, Optional
 
 from pydantic import JsonValue
 
+from src.redaction.first_names import NAME_WORD, first_names, surnames
 from src.redaction.not_covered import without_not_covered
 from src.redaction.standins import StandIns
 from src.redaction.swap import SHORT_NAME, swapper
@@ -56,14 +57,15 @@ def lay_out(node: JsonValue) -> _Page:
 
 
 def _without_label(text: str, spans: Sequence[Span]) -> list[Span]:
-    """ "IBAN DE89 3704" is left out if another rule found "DE89 3704"."""
+    """ "IBAN DE89 3704" is left out if another rule found "DE89 3704". The "Ida" in "Ida Kelly" is no label."""
     starts: dict[int, set[int]] = {}
     for span in spans:
         starts.setdefault(span.end, set()).add(span.start)
     return [
         span
         for span in spans
-        if not any(
+        if span.kind == "person"
+        or not any(
             LABEL_WORD.fullmatch(text, span.start, start)
             for start in starts[span.end]
             if start > span.start
@@ -97,17 +99,29 @@ def _by_kind(value: str, kind: str) -> list[tuple[str, str]]:
     ]
 
 
-def _name_parts(found: dict[str, str]) -> dict[str, str]:
-    """Half a name is still a leak."""
-    return {
-        part: kind
-        for value, kind in found.items()
-        if kind == "person"
-        for part in re.split(r"[\s,/]+", value)
-        if len(part.strip(".")) > 2
-        # Reason: skip the "van" in "Ana van Dijk", but not a name typed in small letters
-        and (not part.islower() or (value.islower() and len(part) > SHORT_NAME))
-    }
+def _without_first_names(found: dict[str, str], standins: StandIns) -> dict[str, str]:
+    """First names may go out. A surname is a leak, also without the first name."""
+    people = [value for value, kind in found.items() if kind == "person"]
+    whole = [value for value in people if surnames(value)]
+    full = [value for value in whole if not NAME_WORD.fullmatch(value)]
+    in_full = [name for value in full for name in surnames(value)]
+    standins.surnames |= {name.casefold() for name in in_full}
+    # Reason: a lone "Oluwaseyi" is on no list, but "Oluwaseyi Okonkwo" says what it is
+    firsts = {
+        word[0].casefold()
+        for value in people
+        for word in NAME_WORD.finditer(value)
+        if word.start() in first_names(value)
+    } - standins.surnames
+    alone = [value for value in whole if value.casefold() not in firsts]
+    # Reason: a short name typed in small letters is often a normal word
+    parts = [
+        name
+        for name in in_full
+        if len(name) > 2 and (not name.islower() or len(name) > SHORT_NAME)
+    ]
+    others = {value: kind for value, kind in found.items() if kind != "person"}
+    return dict.fromkeys([*parts, *alone], "person") | others
 
 
 def _find_in(
@@ -120,7 +134,7 @@ def _find_in(
         spans = [span for detect in detectors for span in detect(page.text)]
         spans = without_not_covered(page.text, _without_label(page.text, spans))
         found = _values_in(page, spans) | found
-    return _name_parts(found) | found
+    return found
 
 
 def _without(item: JsonValue, *keys: str) -> JsonValue:
@@ -151,17 +165,20 @@ def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Bo
 
     def hide(item: JsonValue) -> JsonValue:
         if not isinstance(item, dict) or not item.keys() & OWN_WORDS:
-            return walk(item, swapper(names | found, standins))
+            return walk(
+                item, swapper(_without_first_names(names | found, standins), standins)
+            )
         # Reason: in its thinking and searches, "mango salad" can look like a name. From here on
         # only, so a tool's answer is safe and what the person said before stays
         own = _find_in([item.get(THINKING), _without(item, THINKING)], detectors)
         names.update({k: v for k, v in own.items() if v == "person"})
         codes.update({k: v for k, v in own.items() if v != "person"})
         # Reason: a made-up number in its notes ended up in a payment. A code can't pass for one
-        coded = swapper(codes | names | found, standins, codes.keys() - found.keys())
+        known = _without_first_names(names | found, standins)
+        coded = swapper(codes | known, standins, codes.keys() - known.keys())
         own_words = {key: value for key, value in item.items() if key in OWN_WORDS}
         hidden = [
-            walk(_without(item, THINKING, CALLS), swapper(names | found, standins)),
+            walk(_without(item, THINKING, CALLS), swapper(known, standins)),
             walk(own_words, coded),
         ]
         texts = {
