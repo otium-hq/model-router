@@ -12,59 +12,62 @@
 
 ### Request
 
-```plantuml
-participant agent
-participant model_router
-participant decision_model
-participant llama_cpp
-participant redactor
-participant model_provider
-database attempts
+```mermaid
+sequenceDiagram
+    participant agent
+    participant model_router
+    participant decision_model
+    participant llama_cpp
+    participant redactor
+    participant model_provider
+    participant attempts
 
-agent -> model_router: prompt + task
-model_router -> decision_model: classify (local)
-alt local is enough
-    model_router -> llama_cpp: prompt
-else needs a smarter model
-    model_router -> redactor: swap names, numbers, addresses for made-up ones (local)
-    model_router -> model_provider: redacted prompt
-    model_provider --> model_router: reply
-    model_router -> redactor: put the real details back
-end
-model_router -> attempts: route, model, latency (the router's own and the model's), cost, outcome
-model_router --> agent: reply
+    agent ->> model_router: prompt + task
+    model_router ->> decision_model: classify (local)
+    alt local is enough
+        model_router ->> llama_cpp: prompt
+    else needs a smarter model
+        model_router ->> redactor: swap names, numbers, addresses for made-up ones (local)
+        model_router ->> model_provider: redacted prompt
+        model_provider -->> model_router: reply
+        model_router ->> redactor: put the real details back
+    end
+    model_router ->> attempts: route, model, latency (the router's own and the model's), cost, outcome
+    model_router -->> agent: reply
 ```
 
 ### Edit prediction
 
-```plantuml
-participant zed
-participant model_router
-participant llama_cpp
-database attempts
+```mermaid
+sequenceDiagram
+    participant zed
+    participant model_router
+    participant llama_cpp
+    participant attempts
 
-zed -> model_router: /v1/completions: the code around the cursor
-model_router -> llama_cpp: the local coder slot (code never leaves the home)
-llama_cpp --> model_router: the missing middle
-model_router -> attempts: model, latency
-model_router --> zed: completion
+    zed ->> model_router: /v1/completions: the code around the cursor
+    model_router ->> llama_cpp: the local coder slot (code never leaves the home)
+    llama_cpp -->> model_router: the missing middle
+    model_router ->> attempts: model, latency
+    model_router -->> zed: completion
 ```
 
 ### Feedback loop
 
-```plantuml
-participant ci
-participant evals
-database attempts
-participant routes
+```mermaid
+sequenceDiagram
+    participant ci
+    participant evals
+    participant attempts
+    participant routes
 
-ci -> evals: on every change, and nightly
-evals -> evals: redaction: planted personal data must never reach a provider
-evals -> evals: candidate families from any maker: task success, latency, price per token
-evals -> attempts: compare with logged attempts
-evals -> routes: fill the two family slots (each a local + hosted sibling) under the price cap
-evals -> evals: the router's own latency stays a small share of each call
-evals -> ci: any regression fails the build
+    ci ->> evals: on every change, and nightly
+    evals ->> evals: redaction: planted personal data must never reach a provider
+    evals ->> evals: candidate families from any maker: task success, latency, price per token
+    evals ->> attempts: compare with logged attempts
+    evals ->> routes: fill the two family slots (each a local + hosted sibling) under the price cap
+    evals ->> evals: the router's own latency stays a small share of each call
+    evals ->> ci: any regression fails the build
 ```
 
 > two model families, each a small local model with its big hosted sibling; a new maker's family takes a slot by beating it (system ADR §18) <br>
