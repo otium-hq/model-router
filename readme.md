@@ -82,7 +82,8 @@ For every request to a model that isn't in the home, also in the middle of a cha
 |---|---|
 | Values with a recognizable format: emails, phone numbers, SSNs, cards, tokens, keys and the rest of [the list](src/redaction/formats.yml), which says which ones need their label nearby | zero leaks, one miss blocks a release |
 | Labelled values in forms and tables, except what's not covered below | zero leaks, one miss blocks a release |
-| Names and casual talk | no promise of zero, the measured miss rates are below |
+| Surnames and casual talk | no promise of zero, the measured miss rates are below |
+| First names | not hidden: "Niamh Zubiri" goes out as "Niamh Brandvold" |
 | Passwords that are plain words | not covered |
 | One-time codes: sign-in, delivery, pickup | not covered, they expire |
 | Birth dates | not covered, without them the model makes up an age or a date |
@@ -128,9 +129,19 @@ A password of only letters, spaces and hyphens, like "marigold", is out of scope
 
 "Your verification code is 640275" goes out as it is, because the text says it's a one-time code. Door, alarm and card codes, PINs and backup codes stay hidden. So does any code when the text doesn't clearly say it's one-time, or when its line also mentions a card, a door, a PIN or the like.
 
+### Not covered: first names
+
+"Call Niamh" goes out as it is, the owner decided so. Surnames stay home: "Ana García López" keeps only "Ana".
+
+- In a full name the position says which word is the first name. Next to a comma ("Zubiri, Niamh") only [the list](src/redaction/first_names.txt) counts.
+- A lone word needs the list: first names given to at least 1,000 children in the US since 1950, without the most common surnames. A lone "Taylor" is on it, so it goes out even if it was meant as the surname.
+- Anything unclear is hidden, like "Begoña" alone, which isn't on the list.
+
+Over all made-up messages so far, `dc9b069`: 13 of 209 full names lost their surname to the online model. With first names hidden as well it was 11 of 209. It happens when the name model finds only the surname and that's on the list too, like "Kelly".
+
 ### Not covered: birth dates
 
-"Ida, born 14 March 1959" goes out with a made-up name and the real date. Hidden, the date made Glimmer, a 30B model, invent things: an age of 25 in 2 of 3 tries. With the right age next to the label it filled in a wrong birth date in 3 of 3 forms. The numbers around a birth date stay hidden. A date with no birth word next to it was never hidden.
+"Ida, born 14 March 1959" goes out as it is. Hidden, the date made Glimmer, a 30B model, invent things: an age of 25 in 2 of 3 tries. With the right age next to the label it filled in a wrong birth date in 3 of 3 forms. The numbers around a birth date stay hidden. A date with no birth word next to it was never hidden.
 
 ### What the model still gets done
 
@@ -163,6 +174,14 @@ Only new text costs time: the next turn after a long one takes 0.5 s. The limit 
 | 5,000 tokens from each of four agents at once, the last one | 21.6 | 24.2 |
 
 > peak memory 2.2 GB
+
+### Before homecloud pins a new version
+
+```sh
+uv run poe openclaw
+```
+
+Sends three complete requests, as OpenClaw 2026.12.10 writes them (made-up data), through the real name model. It fails if anything is swapped besides personal data and a few harmless examples. CI has no name model, so **run it by hand before every pin**. A new OpenClaw version needs new requests in [requests.jsonl](src/evals/openclaw/requests.jsonl).
 
 ### Good to know
 
