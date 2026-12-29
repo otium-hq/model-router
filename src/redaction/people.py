@@ -15,6 +15,7 @@ from tokenizers import Tokenizer
 
 from src.redaction.evidence import AFTER_CUE, CUE, LEANS, is_believable, values_at
 from src.redaction.text import Span
+from src.redaction.openclaw import frame_of, outside_frame
 
 # The model's own order: O, then begin, inside, end and single for each
 ENTITIES: Final = (
@@ -179,6 +180,7 @@ class PeopleFinder:
         if not tokens:
             return []
         scores = self._score([token.id for token in tokens])
+        frame = frame_of(text)
         spans: list[Span] = []
         first = 0
         for last, label in enumerate(_best_labels(scores)):
@@ -189,9 +191,10 @@ class PeopleFinder:
                 margin = _margin(scores[first : last + 1], [label[2:]])
                 spans += [
                     Span(start=start, end=end, kind=kind)
-                    for start, end in values_at(
-                        text, tokens[first].start, tokens[last].end, kind
+                    for part in outside_frame(
+                        frame, tokens[first].start, tokens[last].end
                     )
+                    for start, end in values_at(text, *part, kind)
                     if is_believable(text, start, end, kind, margin)
                 ]
         return spans + _after_cues(text, _margin_at(tokens, scores, ["private_person"]))
