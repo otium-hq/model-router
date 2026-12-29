@@ -137,7 +137,7 @@ A password of only letters, spaces and hyphens, like "marigold", is out of scope
 - A lone word needs the list: first names given to at least 1,000 children in the US since 1950, without the most common surnames. A lone "Taylor" is on it, so it goes out even if it was meant as the surname.
 - Anything unclear is hidden, like "Begoña" alone, which isn't on the list.
 
-Over all made-up messages so far, `dc9b069`: 13 of 209 full names lost their surname to the online model. With first names hidden as well it was 11 of 209. It happens when the name model finds only the surname and that's on the list too, like "Kelly".
+Over all made-up messages so far, `dc9b069`: 13 of 209 full names lost their surname to the online model. With first names hidden as well it was 11 of 209. Some the name model misses. Others it finds without the first name, and a lone "Kelly" is on the list.
 
 ### Not covered: birth dates
 
