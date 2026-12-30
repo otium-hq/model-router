@@ -14,7 +14,7 @@ SWAPPED: Final = re.compile(r"[,/]")
 BETWEEN: Final = re.compile(r"[,/&]|(?<=\s)(?:and|y|e)(?=\s)", re.IGNORECASE)
 
 
-def _plain(word: str) -> str:
+def plain(word: str) -> str:
     """ "José" and "JOSE" are the same name."""
     letters = unicodedata.normalize("NFKD", word.casefold())
     return "".join(char for char in letters if not unicodedata.combining(char))
@@ -30,12 +30,12 @@ FIRST_NAMES: Final = frozenset(" ".join(_LINES[1:]).split())
 
 
 def _is_known(word: str) -> bool:
-    return all(part in FIRST_NAMES for part in _plain(word).split("-"))
+    return all(part in FIRST_NAMES for part in plain(word).split("-"))
 
 
 def _may_be_first(word: str) -> bool:
     """Reason: in "García López" and in other scripts, the first word is often the surname."""
-    return _plain(word) not in SURNAMES and unicodedata.name(word[0], "").startswith(
+    return plain(word) not in SURNAMES and unicodedata.name(word[0], "").startswith(
         "LATIN"
     )
 

@@ -81,7 +81,10 @@ def without_not_covered(text: str, spans: list[Span]) -> list[Span]:
         span
         for span in spans
         if span not in let_out
-        and text[span.start : span.end].strip().lower() not in LANGUAGES
+        and (
+            span.kind == "family"
+            or text[span.start : span.end].strip().lower() not in LANGUAGES
+        )
     ]
 
 

@@ -3,7 +3,7 @@ import logging
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import override
+from typing import Optional, override
 
 from pydantic import BaseModel
 import yaml
@@ -31,6 +31,7 @@ class Config(BaseModel):  # noqa: D101
     people_model_threads: int
     max_message_tokens: int
     public_prompts: list[Path] = []
+    family_names: Optional[Path] = None
 
 
 class _ConfigMap(BaseModel):

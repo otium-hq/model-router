@@ -82,7 +82,8 @@ For every request to a model that isn't in the home, also in the middle of a cha
 |---|---|
 | Values with a recognizable format: emails, phone numbers, SSNs, cards, tokens, keys and the rest of [the list](src/redaction/formats.yml), which says which ones need their label nearby | zero leaks, one miss blocks a release |
 | Labelled values in forms and tables, except what's not covered below | zero leaks, one miss blocks a release |
-| Surnames and casual talk | no promise of zero, the measured miss rates are below |
+| The family's own surnames, from [their file](#not-covered-first-names) | always hidden, except in the spellings listed there |
+| Other surnames and casual talk | no promise of zero, the measured miss rates are below |
 | First names | not hidden: "Niamh Zubiri" goes out as "Niamh Brandvold" |
 | Passwords that are plain words | not covered |
 | One-time codes: sign-in, delivery, pickup | not covered, they expire |
@@ -136,6 +137,13 @@ A password of only letters, spaces and hyphens, like "marigold", is out of scope
 - In a full name the position says which word is the first name. Next to a comma ("Zubiri, Niamh") only [the list](src/redaction/first_names.txt) counts.
 - A lone word needs the list: first names given to at least 1,000 children in the US since 1950, without the most common surnames. A lone "Taylor" is on it, so it goes out even if it was meant as the surname.
 - Anything unclear is hidden, like "Begoña" alone, which isn't on the list.
+
+**The family's own surnames are always hidden**, also when the name model misses them. `family_names` in cfg.yml is the path of a text file, one surname per line. The file is personal: it stays in the home, in no repo and no log.
+
+- "García López" on one line hides each of the two on its own, with or without accents, in any capitals, and in "García's" or `scan_garcia_2027.pdf`. "de la" and the like stay.
+- A surname that's also a normal word needs a capital: "Dear Mr. Cook" is hidden, "I'll cook" isn't. At the start of a sentence, "Cook the rice" loses its "Cook" as well, and the answer gets it back.
+- Not found: a plural like "the Garcías", or two names run together like "GarcíaLópez", unless the name model sees them.
+- A missing or empty file stops the router at the start, with the reason in one line. With `in_home: true` it isn't needed.
 
 Over all made-up messages so far, `dc9b069`: 13 of 209 full names lost their surname to the online model. With first names hidden as well it was 11 of 209. Some the name model misses. Others it finds without the first name, and a lone "Kelly" is on the list.
 

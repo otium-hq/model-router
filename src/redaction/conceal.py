@@ -22,6 +22,7 @@ NO_LABEL: Final = frozenset({"value", "val", "text", "content", "data", "answer"
 # Agents send the model's own thinking and tool calls back
 THINKING: Final = "reasoning_content"
 CALLS: Final = "tool_calls"
+NAMES: Final = frozenset({"person", "family"})
 OWN_WORDS: Final = frozenset({THINKING, CALLS})
 HIDDEN_IN: Final = ("tools", "response_format", "messages")
 
@@ -60,14 +61,15 @@ def _without_label(text: str, spans: Sequence[Span]) -> list[Span]:
     """ "IBAN DE89 3704" is left out if another rule found "DE89 3704". The "Ida" in "Ida Kelly" is no label."""
     starts: dict[int, set[int]] = {}
     for span in spans:
-        starts.setdefault(span.end, set()).add(span.start)
+        if span.kind != "family":  # Reason: in "Calle García", "Calle" is no label
+            starts.setdefault(span.end, set()).add(span.start)
     return [
         span
         for span in spans
         if span.kind == "person"
         or not any(
             LABEL_WORD.fullmatch(text, span.start, start)
-            for start in starts[span.end]
+            for start in starts.get(span.end, ())
             if start > span.start
         )
     ]
@@ -86,7 +88,11 @@ def _values_in(page: _Page, spans: Sequence[Span]) -> dict[str, str]:
                 value = piece.text.lstrip("-")  # a number goes whole
             for part, kind in _by_kind(value, span.kind):
                 found.setdefault(part, kind)
-    return {value: kind for value, kind in found.items() if len(value) > 2}
+    return {
+        value: kind
+        for value, kind in found.items()
+        if len(value) > 2 or kind == "family"
+    }
 
 
 def _by_kind(value: str, kind: str) -> list[tuple[str, str]]:
@@ -101,11 +107,12 @@ def _by_kind(value: str, kind: str) -> list[tuple[str, str]]:
 
 def _without_first_names(found: dict[str, str], standins: StandIns) -> dict[str, str]:
     """First names may go out. A surname is a leak, also without the first name."""
+    family = {value.casefold() for value, kind in found.items() if kind == "family"}
     people = [value for value, kind in found.items() if kind == "person"]
     whole = [value for value in people if surnames(value)]
     full = [value for value in whole if not NAME_WORD.fullmatch(value)]
     in_full = [name for value in full for name in surnames(value)]
-    standins.surnames |= {name.casefold() for name in in_full}
+    standins.surnames |= family | {name.casefold() for name in in_full}
     # Reason: a lone "Oluwaseyi" is on no list, but "Oluwaseyi Okonkwo" says what it is
     firsts = {
         word[0].casefold()
@@ -121,7 +128,8 @@ def _without_first_names(found: dict[str, str], standins: StandIns) -> dict[str,
         if len(name) > 2 and (not name.islower() or len(name) > SHORT_NAME)
     ]
     others = {value: kind for value, kind in found.items() if kind != "person"}
-    return dict.fromkeys([*parts, *alone], "person") | others
+    hidden = (value for value in (*parts, *alone) if value.casefold() not in family)
+    return dict.fromkeys(hidden, "person") | others
 
 
 def _find_in(
@@ -171,8 +179,8 @@ def conceal(body: Body, detectors: Sequence[Detector], standins: StandIns) -> Bo
         # Reason: in its thinking and searches, "mango salad" can look like a name. From here on
         # only, so a tool's answer is safe and what the person said before stays
         own = _find_in([item.get(THINKING), _without(item, THINKING)], detectors)
-        names.update({k: v for k, v in own.items() if v == "person"})
-        codes.update({k: v for k, v in own.items() if v != "person"})
+        names.update({k: v for k, v in own.items() if v in NAMES})
+        codes.update({k: v for k, v in own.items() if v not in NAMES})
         # Reason: a made-up number in its notes ended up in a payment. A code can't pass for one
         known = _without_first_names(names | found, standins)
         coded = swapper(codes | known, standins, codes.keys() - known.keys())

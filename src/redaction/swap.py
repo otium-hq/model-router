@@ -14,9 +14,12 @@ SHORT_NAME: Final = 5
 
 def _spellings(value: str, kind: str) -> str:
     """Any case, but "Will" isn't "will"."""
+    if kind == "family":
+        # Reason: each of its spellings is found by itself, also in "scan_zubiri_2027"
+        return rf"(?<![^\W\d_]){re.escape(value)}(?![^\W\d_])"
     if kind == "person" and len(value) <= SHORT_NAME:
-        return rf"{re.escape(value)}|{re.escape(value.upper())}"
-    return rf"(?i:{re.escape(value)})"
+        return rf"(?<!\w)(?:{re.escape(value)}|{re.escape(value.upper())})(?!\w)"
+    return rf"(?<!\w)(?i:{re.escape(value)})(?!\w)"
 
 
 def swapper(
@@ -36,10 +39,7 @@ def swapper(
     coded = {value.casefold() for value in codes}
     longest_first = sorted(found, key=len, reverse=True)
     anywhere = re.compile(
-        "|".join(
-            rf"(?<!\w)(?:{_spellings(value, found[value])})(?!\w)"
-            for value in longest_first
-        )
+        "|".join(_spellings(value, found[value]) for value in longest_first)
     )
 
     def hide(value: str) -> str:

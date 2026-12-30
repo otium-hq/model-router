@@ -74,6 +74,8 @@ class StandIns:
 
         """
         self.kinds.add(kind)
+        if kind == "family":
+            return self._made_up(value)
         if kind == "person":
             return NAME_WORD.sub(self._name, value)
         for stand_in, real in self.values.items():
@@ -157,6 +159,9 @@ class StandIns:
         )
         if stays or particle or len(real) < 2 or real.lower() in TITLES:
             return real
+        return self._made_up(real)
+
+    def _made_up(self, real: str) -> str:
         known = next(
             (k for k, v in self.names.items() if v.casefold() == real.casefold()), None
         )
