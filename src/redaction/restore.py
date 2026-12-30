@@ -35,7 +35,9 @@ def _names(text: str, standins: StandIns) -> Iterator[Fill]:
         if trimmed(found[0]) not in standins.links
     ]
     any_name = "|".join(map(re.escape, real_names))
-    for found in re.finditer(rf"(?i)(?<![^\W_])(?:{any_name})(?=s?(?![^\W_]))", text):
+    for found in re.finditer(
+        rf"(?i)(?<![^\W\d_])(?:{any_name})(?=s?(?![^\W\d_]))", text
+    ):
         if not any(start <= found.start() < end for start, end in skipped):
             real = spelled_like(found[0], real_names[found[0].lower()])
             yield Fill(start=found.start(), end=found.end(), value=real)
