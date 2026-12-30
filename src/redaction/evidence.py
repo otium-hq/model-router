@@ -49,11 +49,11 @@ AFTER_CUE: Final = 10.0
 DAYS: Final = re.compile(
     r"(?i)(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|yesterday"
 )
-BRANDS: Final = frozenset(
+NOT_PEOPLE: Final = frozenset(
     """amex|american express|visa|mastercard|maestro|discover|diners|diners club|jcb|unionpay|girocard|paypal|venmo|zelle|cash app
     |klarna|stripe|square|wise|revolut|monzo|n26|sparkasse|commerzbank|deutsche bank|santander|bbva|barclays|hsbc|lloyds|natwest
     |citi|citibank|wells fargo|bank of america|capital one|amazon|ebay|etsy|walmart|target|costco|kroger|tesco|aldi|lidl|ikea|rewe|edeka
-    |carrefour|mercadona|starbucks|netflix|spotify|google|apple|github|gitlab|microsoft|openclaw""".replace(
+    |carrefour|mercadona|starbucks|netflix|spotify|google|apple|github|gitlab|microsoft|openclaw|mercury|minerva|atlas|vulcan|fiscus|janus""".replace(
         "\n    ", ""
     ).split(
         "|"
@@ -184,7 +184,7 @@ def is_believable(text: str, start: int, end: int, kind: str, margin: float) -> 
             return False
     match kind:
         case "person":
-            if value.strip(" .,:;").lower() in BRANDS:
+            if value.strip(" .,:;@").lower() in NOT_PEOPLE:
                 return False
             if count_letters(value) == 0 or DAYS.fullmatch(value):
                 return False

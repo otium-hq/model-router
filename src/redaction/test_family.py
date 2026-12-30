@@ -14,7 +14,7 @@ from src.redaction.restore import restore_text
 from src.redaction.standins import StandIns
 from src.redaction.text import Span
 
-FAMILY = "García López\nZubiri\nO'Brien\nCook\nPotter\nRose\nNg\n\n"
+FAMILY = "García López\nZubiri\nO'Brien\nCook\nPotter\nRose\nNg\nVulcan\n\n"
 
 
 def _sent(text: str, folder: Path, *people: str) -> tuple[str, StandIns]:
@@ -58,6 +58,7 @@ def _sent(text: str, folder: Path, *people: str) -> tuple[str, StandIns]:
         ("Dear Mr. Cook", "Cook"),
         ("COOK, PAT", "COOK"),
         ("ask Rose about it", "Rose"),
+        ("Hi, I'm Vulcan.", "Vulcan"),
         ("Dr. Ng called", "Ng"),
         ('{"last_name": "Zubiri"}', "Zubiri"),
     ],

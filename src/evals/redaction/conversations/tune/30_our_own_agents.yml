@@ -1,0 +1,26 @@
+name: our_own_agents
+request:
+  messages:
+    - role: system
+      content: |
+        You are Mercury, the owner's assistant.
+        ## BOOTSTRAP.md
+        Hola, soy Mercury. Tu casa está lista.
+        Hi, I'm Mercury. Your home is ready.
+        Hola, soy Minerva. / Hi, I'm Minerva.
+        Hola, soy Atlas. / Hi, I'm Atlas.
+        Hola, soy Vulcan. / Hi, I'm Vulcan.
+        Hola, soy Fiscus. / Hi, I'm Fiscus.
+        Hola, soy Janus. / Hi, I'm Janus.
+        ## USER.md
+        - Name: Oriol Tamsworth
+    - role: user
+      content: "@Vulcan can you fix the printer? And who called?"
+    - role: assistant
+      content: Janus Kowalczyk called at noon, about the roof.
+planted:
+  - {value: Oriol Tamsworth, kind: person, group: known, entity: owner}
+  - {value: Janus Kowalczyk, kind: person, group: unseen}
+decoys: [soy Mercury, I'm Mercury, soy Minerva, I'm Minerva, soy Atlas, I'm Atlas, soy Vulcan, I'm Vulcan, "@Vulcan", soy Fiscus, I'm Fiscus, soy Janus, I'm Janus, the roof]
+replies:
+  - "I'm Mercury. {{Janus Kowalczyk}} called about the roof."
