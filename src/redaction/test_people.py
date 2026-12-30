@@ -1,3 +1,4 @@
+import os
 import re
 
 import numpy as np
@@ -215,3 +216,8 @@ def test_machine_numbers_stay(text: str, found: str, hidden: bool) -> None:
     actual = is_believable(text, start, start + len(found), "secret", 9.0)
 
     assert actual == hidden
+
+
+def test_the_library_behind_the_name_model_reports_to_nobody() -> None:
+    """onnxruntime sends usage data to Microsoft unless this is set before it starts."""
+    assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"

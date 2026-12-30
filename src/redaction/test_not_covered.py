@@ -5,6 +5,7 @@ import pytest
 from src.redaction.conceal import Body, conceal
 from src.redaction.rules import find
 from src.redaction.standins import StandIns
+from src.redaction.text import Span
 
 
 def _sent(text: str) -> str:
@@ -74,3 +75,15 @@ def test_birth_date_goes_out() -> None:
 
     assert "DOB: 14 03 1959" in actual.replace("\\n", " ")
     assert "5093" not in actual
+
+
+@pytest.mark.parametrize("language", ["Spanish", "español", "English"])
+def test_the_language_to_speak_is_nobodys_address(language: str) -> None:
+    """Hidden, the model answers in the wrong one."""
+    text = f"- Language: {language}"
+    found = Span(start=12, end=len(text), kind="address")
+    chat: Body = {"messages": [{"role": "user", "content": text}]}
+
+    actual = conceal(chat, [lambda _: [found]], StandIns(seed=b"chat 1"))
+
+    assert text in str(actual)
