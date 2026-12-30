@@ -1,4 +1,4 @@
-"""What the model may see: codes for one sign-in or one parcel, and birth dates."""
+"""What the model may see: codes for one sign-in or one parcel, birth dates, and the language to speak."""
 
 import re
 from typing import Final
@@ -34,6 +34,9 @@ LASTING: Final = re.compile(
     r"(?i)(?<![a-z])(?:cards?|visa|mastercard|amex|cv[vcn]2?|back|backup|recovery|reset|reusable|permanent|door|gate|garage|alarm|safe|vault|lock|keypad|building|lobby|house|sim|puk"
     r"|(?<!time )(?<!use )pins?|karte|tür|tarjeta|puerta|carte|porte)(?![a-z])"
 )
+
+# Reason: the name model takes "Language: Spanish" for a place now and then
+LANGUAGES: Final = frozenset({"english", "spanish", "inglés", "español", "castellano"})
 
 
 def _one_time(flat: str, spans: list[Span]) -> list[Span]:
@@ -74,7 +77,12 @@ def without_not_covered(text: str, spans: list[Span]) -> list[Span]:
     """Leave out what may reach the model."""
     flat = flatten(text)
     let_out = _one_time(flat, spans) + _in_birth_dates(flat, spans)
-    return [span for span in spans if span not in let_out]
+    return [
+        span
+        for span in spans
+        if span not in let_out
+        and text[span.start : span.end].strip().lower() not in LANGUAGES
+    ]
 
 
 def _line(text: str, start: int, end: int) -> str:
