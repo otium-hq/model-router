@@ -10,6 +10,7 @@ STAMP: Final = (
 FRAME: Final = re.compile(
     rf"{STAMP}|(?<![\w-])gateway-owner(?![\w-])|\bopenclaw:ctx\b|\bRuntime: agent=[\w-]+ \| session=(?:agent:[\w-]+)?"
     r"|\b(?:End )?OpenClaw runtime context\b[:.]?|\bEnd turn instructions\."
+    r'|\{"action":"requestLogin","target":"host"'
 )
 
 

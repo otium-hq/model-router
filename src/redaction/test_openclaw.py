@@ -48,12 +48,19 @@ def test_other_ways_to_write_the_zone(stamp: str) -> None:
         "Conversation info: \u27e6openclaw:ctx\u27e7",
         "Runtime: agent=body | session=agent:body:main | host=x",
         "End OpenClaw runtime context.",
+        'call browser with {"action":"requestLogin","target":"host","targetId":"<that tab>"}',
     ],
 )
 def test_openclaws_own_words_are_nobody(words: str) -> None:
-    """ "session" got a made-up name once, and so did "End"."""
+    """ "session" got a made-up name once, and so did "End". After "Login", "host" looks like a password."""
     # arrange
-    own = {"gateway-owner", "openclaw:ctx", "agent=body | session", "End OpenClaw"}
+    own = {
+        "gateway-owner",
+        "openclaw:ctx",
+        "agent=body | session",
+        "End OpenClaw",
+        'host"',
+    }
     found = next(word for word in own if word in words)
     start = words.index(found)
     # act

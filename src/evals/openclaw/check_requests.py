@@ -13,7 +13,7 @@ from src.config import load_config
 REQUESTS = Path(__file__).with_name("requests.jsonl").read_text().splitlines()
 OWNER = "Marrowby"
 # Reason: examples in tool descriptions, and the container's id. Restored if an answer repeats them
-HARMLESS = {"300000}", "300000", "git@github.com", "s3.example.com", "f9687cfc7343"}
+HARMLESS = {"300000}", "300000", "git@github.com", "s3.example.com", "c31148fdfb50"}
 THOUGHT: JsonValue = {
     "role": "assistant",
     "content": "Done.",
