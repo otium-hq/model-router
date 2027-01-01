@@ -2,7 +2,10 @@
 
 import pytest
 
+from src.redaction.conceal import Body, conceal
 from src.redaction.openclaw import frame_of, outside_frame
+from src.redaction.standins import StandIns
+from src.redaction.text import Span
 
 STAMP = "[Tue 2026-12-29 15:28 CST]"
 
@@ -67,3 +70,22 @@ def test_a_name_inside_the_frame_is_still_somebody() -> None:
     actual = outside_frame(frame_of(text), start, start + 12)
 
     assert actual == [(start, start + 12)]
+
+
+def test_a_word_found_elsewhere_stays_in_openclaws_own_lines() -> None:
+    """The model looks for "End turn instructions." by name, and got "Navararan turn instructions."."""
+    # arrange
+    lines = "Be short.\nEnd turn instructions.\nEnd OpenClaw runtime context."
+    body: Body = {"messages": [{"content": lines}, {"content": "Ask Jo End"}]}
+
+    def end(text: str) -> list[Span]:
+        start = text.find("Jo End")
+        return [Span(start=start, end=start + 6, kind="person")] if start >= 0 else []
+
+    # act
+    actual = conceal(body, [end], StandIns(seed=b"test"))
+    # assert
+    messages = actual["messages"]
+    assert isinstance(messages, list)
+    assert messages[0] == {"content": lines}
+    assert messages[1] != {"content": "Ask Jo End"}

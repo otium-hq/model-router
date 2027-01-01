@@ -5,6 +5,7 @@ from collections.abc import Callable, Set as AbstractSet
 from typing import Final
 
 from src.redaction.links import links_in
+from src.redaction.openclaw import FRAME
 from src.redaction.standins import StandIns
 from src.redaction.walk import Piece
 
@@ -25,7 +26,7 @@ def _spellings(value: str, kind: str) -> str:
 def swapper(
     found: dict[str, str], standins: StandIns, codes: AbstractSet[str] = frozenset()
 ) -> Callable[[Piece], str]:
-    """Puts a stand-in for each of these values wherever it occurs.
+    """Puts a stand-in for each of these values wherever it occurs, except in OpenClaw's own words.
 
     Args:
         found: The values to hide, and their kinds
@@ -38,16 +39,19 @@ def swapper(
     kinds = {value.casefold(): kind for value, kind in found.items()}
     coded = {value.casefold() for value in codes}
     longest_first = sorted(found, key=len, reverse=True)
-    anywhere = re.compile(
-        "|".join(_spellings(value, found[value]) for value in longest_first)
-    )
+    values = "|".join(_spellings(value, found[value]) for value in longest_first)
+    # Reason: with somebody called End in the chat, the model lost "End turn instructions."
+    anywhere = re.compile(rf"(?P<own>{FRAME.pattern})|{values}")
 
-    def hide(value: str) -> str:
+    def hide(match: re.Match[str]) -> str:
+        value = match[0]
+        if match["own"]:
+            return value
         key = value.casefold()
         return standins.hide(value, kinds[key], coded=key in coded)
 
     def swap(piece: Piece) -> str:
-        hidden = anywhere.sub(lambda value: hide(value[0]), piece.text)
+        hidden = anywhere.sub(hide, piece.text)
         standins.links |= links_in(hidden)
         return hidden
 
